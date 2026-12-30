@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ModeToggle, type AppMode } from '@/components/ui/mode-toggle';
+import { SafetyCheckModal } from '@/components/ui/safety-check-modal';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import { TouchButton } from '@/components/ui/touch-button';
@@ -15,16 +16,21 @@ import {
   Radius,
   Spacing,
   TouchTarget,
+  Typography,
 } from '@/constants/theme';
 import { useAppLock } from '@/context/app-lock-context';
+import { useSafety } from '@/context/safety-context';
 import { useTheme, useThemeMode } from '@/hooks/use-theme';
+import { Text } from 'react-native';
 
 export default function HomeScreen() {
   const colors = useTheme();
   const { mode, preference, toggleMode } = useThemeMode();
   const { emergencyBypass, enterEmergencyBypass, exitEmergencyBypass, isEnabled, lockApp } =
     useAppLock();
+  const { isCaptureBlocked, flaggedHazards } = useSafety();
   const [appMode, setAppMode] = useState<AppMode>(emergencyBypass ? 'crisis' : 'calm');
+  const [showSafetyCheck, setShowSafetyCheck] = useState(false);
 
   useEffect(() => {
     if (emergencyBypass) {
@@ -66,23 +72,37 @@ export default function HomeScreen() {
               <ModeToggle value={appMode} onChange={handleModeChange} />
 
               <View style={styles.crisisActions}>
+                {isCaptureBlocked && (
+                  <View
+                    accessibilityRole="alert"
+                    style={[
+                      styles.hazardBanner,
+                      {
+                        backgroundColor: colors.danger,
+                      },
+                    ]}>
+                    <Text style={[styles.hazardBannerTitle, { color: colors.onAccent }]}>
+                      DO NOT ENTER
+                    </Text>
+                    <Text style={[styles.hazardBannerBody, { color: colors.onAccent }]}>
+                      Capture blocked due to: {flaggedHazards.join(', ')}.
+                    </Text>
+                  </View>
+                )}
+
                 <TouchButton
                   label="Am I Safe"
                   variant="primary"
                   fullWidth
                   style={styles.crisisButton}
-                  onPress={() =>
-                    handleCrisisAction(
-                      'Am I Safe',
-                      'Check your immediate surroundings and move to a safe location.'
-                    )
-                  }
+                  onPress={() => setShowSafetyCheck(true)}
                 />
 
                 <TouchButton
-                  label="Capture Damage"
+                  label={isCaptureBlocked ? 'Capture Damage (Blocked)' : 'Capture Damage'}
                   variant="secondary"
                   fullWidth
+                  disabled={isCaptureBlocked}
                   style={styles.crisisButton}
                   onPress={() =>
                     handleCrisisAction(
@@ -108,6 +128,14 @@ export default function HomeScreen() {
             </View>
           </View>
         </SafeAreaView>
+
+        <SafetyCheckModal
+          visible={showSafetyCheck}
+          onClose={() => setShowSafetyCheck(false)}
+          onCallHelp={() =>
+            handleCrisisAction('Call Help', 'Emergency call action ready.')
+          }
+        />
       </ThemedView>
     );
   }
@@ -220,6 +248,19 @@ const styles = StyleSheet.create({
   },
   crisisButton: {
     minHeight: TouchTarget.comfortable + Spacing.two,
+  },
+  hazardBanner: {
+    borderRadius: Radius.lg,
+    padding: Spacing.four,
+    gap: Spacing.one,
+  },
+  hazardBannerTitle: {
+    ...Typography.title,
+    fontWeight: '800',
+  },
+  hazardBannerBody: {
+    ...Typography.body,
+    fontWeight: '500',
   },
   webTopPadding: {
     paddingTop: TouchTarget.min + Spacing.five,

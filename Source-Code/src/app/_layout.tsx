@@ -8,6 +8,7 @@ import AppTabs from '@/components/app-tabs';
 import { LockScreen } from '@/components/ui/lock-screen';
 import { AppLockProvider, useAppLock } from '@/context/app-lock-context';
 import { DatabaseProvider } from '@/context/database-context';
+import { SafetyProvider } from '@/context/safety-context';
 import { AppThemeProvider, useThemeContext } from '@/context/theme-context';
 
 SplashScreen.preventAutoHideAsync();
@@ -49,9 +50,11 @@ export default function RootLayout() {
   return (
     <AppThemeProvider>
       <DatabaseProvider>
-        <AppLockProvider>
-          <RootNavigator />
-        </AppLockProvider>
+        <SafetyProvider>
+          <AppLockProvider>
+            <RootNavigator />
+          </AppLockProvider>
+        </SafetyProvider>
       </DatabaseProvider>
     </AppThemeProvider>
   );
