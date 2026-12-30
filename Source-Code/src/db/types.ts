@@ -1,4 +1,13 @@
 export type RoomStatus = 'safe' | 'inspect' | 'damaged';
+export type DamageType =
+  | 'crack'
+  | 'water'
+  | 'roof'
+  | 'electrical'
+  | 'gas'
+  | 'glass'
+  | 'fire'
+  | 'structural';
 export type DamageSeverity = 'low' | 'medium' | 'high' | 'critical';
 export type DamageStatus = 'open' | 'in_progress' | 'resolved';
 export type UpdateCategory = 'note' | 'status' | 'alert' | 'safety';
@@ -25,6 +34,7 @@ export type UpdateRoomInput = Partial<CreateRoomInput>;
 export type Damage = {
   id: number;
   roomId: number | null;
+  damageType: DamageType;
   title: string;
   description: string | null;
   severity: DamageSeverity;
@@ -35,6 +45,7 @@ export type Damage = {
 
 export type CreateDamageInput = {
   roomId?: number | null;
+  damageType?: DamageType;
   title: string;
   description?: string | null;
   severity?: DamageSeverity;

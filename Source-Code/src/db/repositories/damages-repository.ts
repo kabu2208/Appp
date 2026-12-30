@@ -4,12 +4,14 @@ import type {
   Damage,
   DamageSeverity,
   DamageStatus,
+  DamageType,
   UpdateDamageInput,
 } from '../types';
 
 type DamageRow = {
   id: number;
   room_id: number | null;
+  damage_type: DamageType | null;
   title: string;
   description: string | null;
   severity: DamageSeverity;
@@ -22,6 +24,7 @@ function mapDamage(row: DamageRow): Damage {
   return {
     id: row.id,
     roomId: row.room_id,
+    damageType: row.damage_type ?? 'crack',
     title: row.title,
     description: row.description,
     severity: row.severity,
@@ -64,9 +67,10 @@ export const damagesRepository = {
     const db = await getDatabase();
     const timestamp = nowIso();
     const result = await db.runAsync(
-      `INSERT INTO damages (room_id, title, description, severity, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO damages (room_id, damage_type, title, description, severity, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       input.roomId ?? null,
+      input.damageType ?? 'crack',
       input.title,
       input.description ?? null,
       input.severity ?? 'medium',
@@ -91,9 +95,10 @@ export const damagesRepository = {
     const timestamp = nowIso();
     await db.runAsync(
       `UPDATE damages
-       SET room_id = ?, title = ?, description = ?, severity = ?, status = ?, updated_at = ?
+       SET room_id = ?, damage_type = ?, title = ?, description = ?, severity = ?, status = ?, updated_at = ?
        WHERE id = ?`,
       input.roomId === undefined ? existing.roomId : input.roomId,
+      input.damageType ?? existing.damageType,
       input.title ?? existing.title,
       input.description === undefined ? existing.description : input.description,
       input.severity ?? existing.severity,

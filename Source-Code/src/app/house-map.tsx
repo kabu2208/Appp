@@ -28,12 +28,18 @@ import {
   roomsRepository,
   type Damage,
   type DamageSeverity,
+  type DamageType,
   type Room,
 } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
 import {
+  DAMAGE_TYPE_OPTIONS,
+  SEVERITY_ICON_OPTIONS,
+  buildAutoDamageTitle,
+  getDamageTypeOption,
+} from '@/lib/damage-catalog';
+import {
   DEFAULT_HOUSE_ROOMS,
-  SEVERITY_OPTIONS,
   getOpenDamageCount,
   getSeverityColors,
   getWorstOpenSeverity,
@@ -54,7 +60,9 @@ export default function HouseMapScreen() {
   const [usingMemoryFallback, setUsingMemoryFallback] = useState(false);
 
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
+  const [damageType, setDamageType] = useState<DamageType>('crack');
   const [damageTitle, setDamageTitle] = useState('');
+  const [titleManuallyEdited, setTitleManuallyEdited] = useState(false);
   const [damageSeverity, setDamageSeverity] = useState<DamageSeverity>('medium');
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -130,13 +138,33 @@ export default function HouseMapScreen() {
     [damagesByRoom, selectedRoomId]
   );
 
+  const openRoomModal = (room: Room) => {
+    setSelectedRoomId(room.id);
+    setDamageType('crack');
+    setDamageSeverity('medium');
+    setDamageTitle(buildAutoDamageTitle('crack', room.name));
+    setTitleManuallyEdited(false);
+    setFeedback(null);
+  };
+
+  const handleSelectDamageType = (nextType: DamageType) => {
+    setDamageType(nextType);
+    if (!titleManuallyEdited) {
+      setDamageTitle(buildAutoDamageTitle(nextType, selectedRoom?.name));
+    }
+  };
+
+  const handleSelectRoomInModal = (room: Room) => {
+    setSelectedRoomId(room.id);
+    if (!titleManuallyEdited) {
+      setDamageTitle(buildAutoDamageTitle(damageType, room.name));
+    }
+  };
+
   const handleAddDamage = async () => {
     if (selectedRoomId === null) return;
-    const trimmed = damageTitle.trim();
-    if (!trimmed) {
-      setFeedback('Enter a short description of the damage.');
-      return;
-    }
+    const finalTitle =
+      damageTitle.trim() || buildAutoDamageTitle(damageType, selectedRoom?.name);
 
     setFeedback(null);
     if (usingMemoryFallback) {
@@ -144,7 +172,8 @@ export default function HouseMapScreen() {
       const created: Damage = {
         id: Date.now(),
         roomId: selectedRoomId,
-        title: trimmed,
+        damageType,
+        title: finalTitle,
         description: null,
         severity: damageSeverity,
         status: 'open',
@@ -152,18 +181,21 @@ export default function HouseMapScreen() {
         updatedAt: now,
       };
       setDamages((prev) => [created, ...prev]);
-      setDamageTitle('');
+      setTitleManuallyEdited(false);
+      setDamageTitle(buildAutoDamageTitle(damageType, selectedRoom?.name));
       return;
     }
 
     const created = await damagesRepository.create({
       roomId: selectedRoomId,
-      title: trimmed,
+      damageType,
+      title: finalTitle,
       severity: damageSeverity,
       status: 'open',
     });
     setDamages((prev) => [created, ...prev]);
-    setDamageTitle('');
+    setTitleManuallyEdited(false);
+    setDamageTitle(buildAutoDamageTitle(damageType, selectedRoom?.name));
   };
 
   const handleToggleResolve = async (damage: Damage) => {
@@ -202,7 +234,7 @@ export default function HouseMapScreen() {
             <View style={styles.header}>
               <ThemedText type="title">House Map</ThemedText>
               <ThemedText type="default" themeColor="textSecondary">
-                Tap any room to view or log damages. Each room’s color reflects its
+                Tap any room to log or manage damages. Each room’s color reflects its
                 worst open damage.
               </ThemedText>
             </View>
@@ -242,10 +274,7 @@ export default function HouseMapScreen() {
                         key={room.id}
                         accessibilityRole="button"
                         accessibilityLabel={`${room.name}, ${sev.label}, ${openCount} open damages`}
-                        onPress={() => {
-                          setSelectedRoomId(room.id);
-                          setFeedback(null);
-                        }}
+                        onPress={() => openRoomModal(room)}
                         style={({ pressed }) => [
                           styles.roomTile,
                           {
@@ -293,43 +322,63 @@ export default function HouseMapScreen() {
                 <View style={styles.header}>
                   <ThemedText type="title">{selectedRoom?.name ?? 'Room'}</ThemedText>
                   <ThemedText type="default" themeColor="textSecondary">
-                    {selectedRoom?.floor ?? ''} — log or resolve damages to update the
-                    room color on the house map.
+                    {selectedRoom?.floor ?? ''} — tap a damage type &amp; severity tile to
+                    auto-fill the title and room.
                   </ThemedText>
                 </View>
 
                 <SurfaceCard>
                   <ThemedText type="heading">Log Damage</ThemedText>
-                  <TextInput
-                    value={damageTitle}
-                    onChangeText={(text) => {
-                      setDamageTitle(text);
-                      setFeedback(null);
-                    }}
-                    placeholder="Describe damage (e.g. Ceiling leak, wall crack)"
-                    placeholderTextColor={colors.textSecondary}
-                    accessibilityLabel="Damage description"
-                    style={[
-                      styles.input,
-                      {
-                        color: colors.text,
-                        backgroundColor: colors.surfaceElevated,
-                        borderColor: colors.border,
-                      },
-                    ]}
-                  />
 
+                  <ThemedText type="smallBold">1. Damage Type</ThemedText>
+                  <View
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel="Damage type"
+                    style={styles.typeGrid}>
+                    {DAMAGE_TYPE_OPTIONS.map((option) => {
+                      const selected = damageType === option.value;
+                      return (
+                        <Pressable
+                          key={option.value}
+                          accessibilityRole="radio"
+                          accessibilityLabel={option.label}
+                          accessibilityState={{ checked: selected }}
+                          onPress={() => handleSelectDamageType(option.value)}
+                          style={[
+                            styles.typeTile,
+                            {
+                              backgroundColor: selected
+                                ? colors.accent
+                                : colors.surfaceElevated,
+                              borderColor: selected ? colors.accent : colors.border,
+                            },
+                          ]}>
+                          <Text style={styles.typeIcon}>{option.icon}</Text>
+                          <Text
+                            style={[
+                              styles.typeLabel,
+                              { color: selected ? colors.onAccent : colors.text },
+                            ]}>
+                            {option.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  <ThemedText type="smallBold">2. Severity</ThemedText>
                   <View
                     accessibilityRole="radiogroup"
                     accessibilityLabel="Damage severity"
                     style={styles.severityRow}>
-                    {SEVERITY_OPTIONS.map((option) => {
+                    {SEVERITY_ICON_OPTIONS.map((option) => {
                       const selected = damageSeverity === option.value;
                       const meta = getSeverityColors(option.value, colors);
                       return (
                         <Pressable
                           key={option.value}
                           accessibilityRole="radio"
+                          accessibilityLabel={option.label}
                           accessibilityState={{ checked: selected }}
                           onPress={() => setDamageSeverity(option.value)}
                           style={[
@@ -341,6 +390,7 @@ export default function HouseMapScreen() {
                               borderColor: selected ? meta.border : colors.border,
                             },
                           ]}>
+                          <Text style={styles.severityIcon}>{option.icon}</Text>
                           <Text
                             style={[
                               styles.severityButtonText,
@@ -352,6 +402,60 @@ export default function HouseMapScreen() {
                       );
                     })}
                   </View>
+
+                  <ThemedText type="smallBold">3. Room (Auto-filled)</ThemedText>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.roomChipRow}>
+                    {rooms.map((room) => {
+                      const active = room.id === selectedRoomId;
+                      return (
+                        <Pressable
+                          key={room.id}
+                          accessibilityRole="button"
+                          onPress={() => handleSelectRoomInModal(room)}
+                          style={[
+                            styles.roomChip,
+                            {
+                              backgroundColor: active
+                                ? colors.accent
+                                : colors.surfaceElevated,
+                              borderColor: active ? colors.accent : colors.border,
+                            },
+                          ]}>
+                          <Text
+                            style={[
+                              styles.roomChipText,
+                              { color: active ? colors.onAccent : colors.text },
+                            ]}>
+                            {room.name}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  <ThemedText type="smallBold">4. Title (Auto-filled)</ThemedText>
+                  <TextInput
+                    value={damageTitle}
+                    onChangeText={(text) => {
+                      setDamageTitle(text);
+                      setTitleManuallyEdited(text.trim().length > 0);
+                      setFeedback(null);
+                    }}
+                    placeholder="Auto-filled from type & room"
+                    placeholderTextColor={colors.textSecondary}
+                    accessibilityLabel="Damage title"
+                    style={[
+                      styles.input,
+                      {
+                        color: colors.text,
+                        backgroundColor: colors.surfaceElevated,
+                        borderColor: colors.border,
+                      },
+                    ]}
+                  />
 
                   <TouchButton
                     label="Add Open Damage"
@@ -381,6 +485,7 @@ export default function HouseMapScreen() {
                           isResolved ? null : damage.severity,
                           colors
                         );
+                        const typeMeta = getDamageTypeOption(damage.damageType);
                         return (
                           <View
                             key={damage.id}
@@ -395,7 +500,7 @@ export default function HouseMapScreen() {
                                   styles.damageTitle,
                                   isResolved && styles.resolvedText,
                                 ]}>
-                                {damage.title}
+                                {typeMeta.icon} {damage.title}
                               </ThemedText>
                               <View
                                 style={[
@@ -520,12 +625,29 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontWeight: '700',
   },
-  input: {
-    ...Typography.body,
+  typeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+  typeTile: {
+    flexGrow: 1,
+    minWidth: '46%',
     minHeight: TouchTarget.min,
     borderRadius: Radius.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
     paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+  },
+  typeIcon: {
+    fontSize: 22,
+  },
+  typeLabel: {
+    ...Typography.smallBold,
+    flexShrink: 1,
   },
   severityRow: {
     flexDirection: 'row',
@@ -541,9 +663,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.two,
+    gap: 2,
+  },
+  severityIcon: {
+    fontSize: 18,
   },
   severityButtonText: {
     ...Typography.smallBold,
+  },
+  roomChipRow: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  roomChip: {
+    minHeight: TouchTarget.min,
+    borderRadius: Radius.pill,
+    borderWidth: 1.5,
+    paddingHorizontal: Spacing.three,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roomChipText: {
+    ...Typography.smallBold,
+  },
+  input: {
+    ...Typography.body,
+    minHeight: TouchTarget.min,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.three,
   },
   damageList: {
     gap: Spacing.three,

@@ -17,6 +17,7 @@ export type {
   Damage,
   DamageSeverity,
   DamageStatus,
+  DamageType,
   Photo,
   Room,
   RoomStatus,

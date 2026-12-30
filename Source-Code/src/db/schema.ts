@@ -12,7 +12,7 @@ export const DATABASE_NAME = 'slate_signal.db';
  * Increment this version and append a new entry to `MIGRATIONS`
  * whenever changing the SQLite schema.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export const MIGRATIONS: readonly Migration[] = [
   {
@@ -125,6 +125,15 @@ export const MIGRATIONS: readonly Migration[] = [
         );
 
         CREATE INDEX IF NOT EXISTS idx_voice_notes_room_id ON voice_notes (room_id);
+      `);
+    },
+  },
+  {
+    version: 5,
+    name: 'damage_type_column',
+    up: async (db) => {
+      await db.execAsync(`
+        ALTER TABLE damages ADD COLUMN damage_type TEXT NOT NULL DEFAULT 'crack';
       `);
     },
   },
