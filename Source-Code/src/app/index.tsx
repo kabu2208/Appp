@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import React from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { ModeToggle, type AppMode } from '@/components/ui/mode-toggle';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import { TouchButton } from '@/components/ui/touch-button';
@@ -20,6 +21,74 @@ import { useTheme, useThemeMode } from '@/hooks/use-theme';
 export default function HomeScreen() {
   const colors = useTheme();
   const { mode, preference, toggleMode } = useThemeMode();
+  const [appMode, setAppMode] = useState<AppMode>('calm');
+
+  const handleCrisisAction = (title: string, message: string) => {
+    if (Platform.OS === 'web') {
+      // Keep web feedback immediate without blocking native dialogs
+      console.log(`[Crisis Action] ${title}: ${message}`);
+    }
+    Alert.alert(title, message);
+  };
+
+  if (appMode === 'crisis') {
+    return (
+      <ThemedView style={styles.screen}>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+          <View
+            style={[
+              styles.crisisContainer,
+              Platform.OS === 'web' && styles.webTopPadding,
+            ]}>
+            <View style={styles.container}>
+              <ModeToggle value={appMode} onChange={setAppMode} />
+
+              <View style={styles.crisisActions}>
+                <TouchButton
+                  label="Am I Safe"
+                  variant="primary"
+                  fullWidth
+                  style={styles.crisisButton}
+                  onPress={() =>
+                    handleCrisisAction(
+                      'Am I Safe',
+                      'Check your immediate surroundings and move to a safe location.'
+                    )
+                  }
+                />
+
+                <TouchButton
+                  label="Capture Damage"
+                  variant="secondary"
+                  fullWidth
+                  style={styles.crisisButton}
+                  onPress={() =>
+                    handleCrisisAction(
+                      'Capture Damage',
+                      'Camera capture for damage documentation will open here.'
+                    )
+                  }
+                />
+
+                <TouchButton
+                  label="Call Help"
+                  variant="danger"
+                  fullWidth
+                  style={styles.crisisButton}
+                  onPress={() =>
+                    handleCrisisAction(
+                      'Call Help',
+                      'Emergency call action ready.'
+                    )
+                  }
+                />
+              </View>
+            </View>
+          </View>
+        </SafeAreaView>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={styles.screen}>
@@ -30,6 +99,8 @@ export default function HomeScreen() {
             Platform.OS === 'web' && styles.webTopPadding,
           ]}>
           <View style={styles.container}>
+            <ModeToggle value={appMode} onChange={setAppMode} />
+
             <View style={styles.hero}>
               <View
                 style={[
@@ -113,6 +184,20 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.four,
     paddingBottom: BottomTabInset + Spacing.five,
     alignItems: 'center',
+  },
+  crisisContainer: {
+    flex: 1,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.four,
+    paddingBottom: BottomTabInset + Spacing.five,
+    alignItems: 'center',
+  },
+  crisisActions: {
+    gap: Spacing.four,
+    marginTop: Spacing.four,
+  },
+  crisisButton: {
+    minHeight: TouchTarget.comfortable + Spacing.two,
   },
   webTopPadding: {
     paddingTop: TouchTarget.min + Spacing.five,
