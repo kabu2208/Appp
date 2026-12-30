@@ -122,3 +122,19 @@ export type UpdateChecklistItemInput = {
   reminderId?: string | null;
   reminderDaysBefore?: number | null;
 };
+
+export type VoiceNote = {
+  id: number;
+  roomId: number | null;
+  title: string;
+  uri: string;
+  durationMs: number;
+  createdAt: string;
+};
+
+export type CreateVoiceNoteInput = {
+  roomId?: number | null;
+  title: string;
+  uri: string;
+  durationMs?: number;
+};

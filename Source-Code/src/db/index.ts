@@ -4,6 +4,7 @@ export { damagesRepository } from './repositories/damages-repository';
 export { photosRepository } from './repositories/photos-repository';
 export { roomsRepository } from './repositories/rooms-repository';
 export { updatesRepository } from './repositories/updates-repository';
+export { voiceNotesRepository } from './repositories/voice-notes-repository';
 export { DATABASE_NAME, MIGRATIONS, SCHEMA_VERSION, getCurrentSchemaVersion, runMigrations } from './schema';
 export type {
   ChecklistItem,
@@ -12,6 +13,7 @@ export type {
   CreatePhotoInput,
   CreateRoomInput,
   CreateUpdateInput,
+  CreateVoiceNoteInput,
   Damage,
   DamageSeverity,
   DamageStatus,
@@ -24,4 +26,5 @@ export type {
   UpdateEntry,
   UpdatePhotoInput,
   UpdateRoomInput,
+  VoiceNote,
 } from './types';

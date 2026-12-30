@@ -12,6 +12,7 @@ import { SafetyCheckModal } from '@/components/ui/safety-check-modal';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import { TouchButton } from '@/components/ui/touch-button';
+import { VoiceNotesCard } from '@/components/ui/voice-notes-card';
 import {
   BottomTabInset,
   MaxContentWidth,
@@ -187,6 +188,8 @@ export default function HomeScreen() {
                 onPress={toggleMode}
               />
             </SurfaceCard>
+
+            <VoiceNotesCard />
 
             <SurfaceCard>
               <ThemedText type="heading">Design Highlights</ThemedText>

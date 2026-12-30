@@ -12,7 +12,7 @@ export const DATABASE_NAME = 'slate_signal.db';
  * Increment this version and append a new entry to `MIGRATIONS`
  * whenever changing the SQLite schema.
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const MIGRATIONS: readonly Migration[] = [
   {
@@ -106,6 +106,25 @@ export const MIGRATIONS: readonly Migration[] = [
       await db.execAsync(`
         ALTER TABLE photos ADD COLUMN location TEXT;
         ALTER TABLE photos ADD COLUMN sha256 TEXT;
+      `);
+    },
+  },
+  {
+    version: 4,
+    name: 'voice_notes_table',
+    up: async (db) => {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS voice_notes (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          room_id INTEGER,
+          title TEXT NOT NULL,
+          uri TEXT NOT NULL,
+          duration_ms INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          FOREIGN KEY (room_id) REFERENCES rooms (id) ON DELETE SET NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_voice_notes_room_id ON voice_notes (room_id);
       `);
     },
   },
