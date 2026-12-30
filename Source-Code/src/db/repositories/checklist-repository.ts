@@ -11,6 +11,9 @@ type ChecklistItemRow = {
   title: string;
   is_completed: number;
   sort_order: number;
+  expiry_date: string | null;
+  reminder_id: string | null;
+  reminder_days_before: number | null;
   completed_at: string | null;
   created_at: string;
   updated_at: string;
@@ -23,6 +26,9 @@ function mapChecklistItem(row: ChecklistItemRow): ChecklistItem {
     title: row.title,
     isCompleted: row.is_completed === 1,
     sortOrder: row.sort_order,
+    expiryDate: row.expiry_date,
+    reminderId: row.reminder_id,
+    reminderDaysBefore: row.reminder_days_before,
     completedAt: row.completed_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -66,12 +72,19 @@ export const checklistRepository = {
     const timestamp = nowIso();
     const isCompleted = input.isCompleted ? 1 : 0;
     const result = await db.runAsync(
-      `INSERT INTO checklist_items (room_id, title, is_completed, sort_order, completed_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO checklist_items (
+        room_id, title, is_completed, sort_order,
+        expiry_date, reminder_id, reminder_days_before,
+        completed_at, created_at, updated_at
+      )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       input.roomId ?? null,
       input.title,
       isCompleted,
       input.sortOrder ?? 0,
+      input.expiryDate ?? null,
+      input.reminderId ?? null,
+      input.reminderDaysBefore ?? null,
       isCompleted ? timestamp : null,
       timestamp,
       timestamp
@@ -97,12 +110,19 @@ export const checklistRepository = {
 
     await db.runAsync(
       `UPDATE checklist_items
-       SET room_id = ?, title = ?, is_completed = ?, sort_order = ?, completed_at = ?, updated_at = ?
+       SET room_id = ?, title = ?, is_completed = ?, sort_order = ?,
+           expiry_date = ?, reminder_id = ?, reminder_days_before = ?,
+           completed_at = ?, updated_at = ?
        WHERE id = ?`,
       input.roomId === undefined ? existing.roomId : input.roomId,
       input.title ?? existing.title,
       nextCompleted ? 1 : 0,
       input.sortOrder ?? existing.sortOrder,
+      input.expiryDate === undefined ? existing.expiryDate : input.expiryDate,
+      input.reminderId === undefined ? existing.reminderId : input.reminderId,
+      input.reminderDaysBefore === undefined
+        ? existing.reminderDaysBefore
+        : input.reminderDaysBefore,
       completedAt,
       timestamp,
       id

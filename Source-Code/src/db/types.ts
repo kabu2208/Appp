@@ -89,6 +89,9 @@ export type ChecklistItem = {
   title: string;
   isCompleted: boolean;
   sortOrder: number;
+  expiryDate: string | null;
+  reminderId: string | null;
+  reminderDaysBefore: number | null;
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -99,6 +102,9 @@ export type CreateChecklistItemInput = {
   title: string;
   isCompleted?: boolean;
   sortOrder?: number;
+  expiryDate?: string | null;
+  reminderId?: string | null;
+  reminderDaysBefore?: number | null;
 };
 
 export type UpdateChecklistItemInput = {
@@ -106,4 +112,7 @@ export type UpdateChecklistItemInput = {
   title?: string;
   isCompleted?: boolean;
   sortOrder?: number;
+  expiryDate?: string | null;
+  reminderId?: string | null;
+  reminderDaysBefore?: number | null;
 };

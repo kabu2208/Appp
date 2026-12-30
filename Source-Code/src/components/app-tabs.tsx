@@ -22,6 +22,14 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="go-bag">
+        <NativeTabs.Trigger.Label>Go-Bag</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/home.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="guides">
         <NativeTabs.Trigger.Label>Guides</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

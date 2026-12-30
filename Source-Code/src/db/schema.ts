@@ -12,7 +12,7 @@ export const DATABASE_NAME = 'slate_signal.db';
  * Increment this version and append a new entry to `MIGRATIONS`
  * whenever changing the SQLite schema.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const MIGRATIONS: readonly Migration[] = [
   {
@@ -85,6 +85,17 @@ export const MIGRATIONS: readonly Migration[] = [
         CREATE INDEX IF NOT EXISTS idx_updates_damage_id ON updates (damage_id);
         CREATE INDEX IF NOT EXISTS idx_checklist_room_id ON checklist_items (room_id);
         CREATE INDEX IF NOT EXISTS idx_checklist_sort_order ON checklist_items (sort_order);
+      `);
+    },
+  },
+  {
+    version: 2,
+    name: 'checklist_expiry_and_reminders',
+    up: async (db) => {
+      await db.execAsync(`
+        ALTER TABLE checklist_items ADD COLUMN expiry_date TEXT;
+        ALTER TABLE checklist_items ADD COLUMN reminder_id TEXT;
+        ALTER TABLE checklist_items ADD COLUMN reminder_days_before INTEGER;
       `);
     },
   },
