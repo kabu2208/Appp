@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { FixFirstCard } from '@/components/ui/fix-first-card';
 import { RecoveryRingCard } from '@/components/ui/recovery-ring-card';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { TouchButton } from '@/components/ui/touch-button';
@@ -18,9 +19,11 @@ import {
 import {
   damagesRepository,
   ledgerRepository,
+  roomsRepository,
   updatesRepository,
   type Damage,
   type LedgerEntry,
+  type Room,
   type UpdateEntry,
 } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
@@ -40,6 +43,7 @@ function formatRupees(amount: number): string {
 export default function SummaryScreen() {
   const colors = useTheme();
   const [damages, setDamages] = useState<Damage[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
   const [ledgerEntries, setLedgerEntries] = useState<LedgerEntry[]>([]);
   const [updates, setUpdates] = useState<UpdateEntry[]>([]);
 
@@ -48,12 +52,14 @@ export default function SummaryScreen() {
       let active = true;
       void Promise.all([
         damagesRepository.list(),
+        roomsRepository.list(),
         ledgerRepository.list(),
         updatesRepository.list({ limit: 5 }),
       ])
-        .then(([damageRows, ledgerRows, updateRows]) => {
+        .then(([damageRows, roomRows, ledgerRows, updateRows]) => {
           if (!active) return;
           setDamages(damageRows);
+          setRooms(roomRows);
           setLedgerEntries(ledgerRows);
           setUpdates(updateRows);
         })
@@ -210,6 +216,8 @@ export default function SummaryScreen() {
             </SurfaceCard>
 
             <RecoveryRingCard damages={damages} />
+
+            <FixFirstCard damages={damages} rooms={rooms} />
 
             <SurfaceCard>
               <ThemedText type="heading">Money Totals (₹)</ThemedText>

@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DamageTimelineModal } from '@/components/ui/damage-timeline-modal';
+import { FixFirstCard } from '@/components/ui/fix-first-card';
 import { RecoveryRingCard } from '@/components/ui/recovery-ring-card';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { TouchButton } from '@/components/ui/touch-button';
@@ -260,6 +261,8 @@ export default function HouseMapScreen() {
             </View>
 
             <RecoveryRingCard damages={damages} />
+
+            <FixFirstCard damages={damages} rooms={rooms} />
 
             <SurfaceCard>
               <ThemedText type="smallBold">Severity Legend</ThemedText>
