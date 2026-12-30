@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { BeforeAfterSlider } from '@/components/ui/before-after-slider';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { TouchButton } from '@/components/ui/touch-button';
 import {
@@ -124,6 +125,22 @@ export function DamageTimelineModal({
     [events]
   );
 
+  const timelinePhotos = useMemo(() => {
+    const uris = events
+      .map((e) => e.photoUri)
+      .filter((u): u is string => Boolean(u));
+    if (uris.length >= 2) {
+      return { beforeUri: uris[0], afterUri: uris[uris.length - 1] };
+    }
+    if (availablePhotos.length >= 2) {
+      return {
+        beforeUri: availablePhotos[availablePhotos.length - 1].uri,
+        afterUri: availablePhotos[0].uri,
+      };
+    }
+    return null;
+  }, [events, availablePhotos]);
+
   const handleAddEvent = async () => {
     if (!damage) return;
     const parsedCost = costInput.trim() ? Number.parseFloat(costInput.trim()) : 0;
@@ -225,6 +242,19 @@ export function DamageTimelineModal({
                   </ThemedText>
                 </View>
               </SurfaceCard>
+
+              {timelinePhotos && (
+                <SurfaceCard>
+                  <ThemedText type="heading">Before &amp; After Slider</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Drag the handle left or right to compare before and after photos.
+                  </ThemedText>
+                  <BeforeAfterSlider
+                    beforeUri={timelinePhotos.beforeUri}
+                    afterUri={timelinePhotos.afterUri}
+                  />
+                </SurfaceCard>
+              )}
 
               <SurfaceCard>
                 <ThemedText type="heading">Add Timeline Update</ThemedText>
