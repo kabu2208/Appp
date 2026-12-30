@@ -1,0 +1,109 @@
+export type RoomStatus = 'safe' | 'inspect' | 'damaged';
+export type DamageSeverity = 'low' | 'medium' | 'high' | 'critical';
+export type DamageStatus = 'open' | 'in_progress' | 'resolved';
+export type UpdateCategory = 'note' | 'status' | 'alert' | 'safety';
+
+export type Room = {
+  id: number;
+  name: string;
+  floor: string | null;
+  notes: string | null;
+  status: RoomStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateRoomInput = {
+  name: string;
+  floor?: string | null;
+  notes?: string | null;
+  status?: RoomStatus;
+};
+
+export type UpdateRoomInput = Partial<CreateRoomInput>;
+
+export type Damage = {
+  id: number;
+  roomId: number | null;
+  title: string;
+  description: string | null;
+  severity: DamageSeverity;
+  status: DamageStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateDamageInput = {
+  roomId?: number | null;
+  title: string;
+  description?: string | null;
+  severity?: DamageSeverity;
+  status?: DamageStatus;
+};
+
+export type UpdateDamageInput = Partial<CreateDamageInput>;
+
+export type Photo = {
+  id: number;
+  roomId: number | null;
+  damageId: number | null;
+  uri: string;
+  caption: string | null;
+  takenAt: string;
+  createdAt: string;
+};
+
+export type CreatePhotoInput = {
+  roomId?: number | null;
+  damageId?: number | null;
+  uri: string;
+  caption?: string | null;
+  takenAt?: string;
+};
+
+export type UpdatePhotoInput = {
+  roomId?: number | null;
+  damageId?: number | null;
+  caption?: string | null;
+};
+
+export type UpdateEntry = {
+  id: number;
+  roomId: number | null;
+  damageId: number | null;
+  category: UpdateCategory;
+  message: string;
+  createdAt: string;
+};
+
+export type CreateUpdateInput = {
+  roomId?: number | null;
+  damageId?: number | null;
+  category?: UpdateCategory;
+  message: string;
+};
+
+export type ChecklistItem = {
+  id: number;
+  roomId: number | null;
+  title: string;
+  isCompleted: boolean;
+  sortOrder: number;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateChecklistItemInput = {
+  roomId?: number | null;
+  title: string;
+  isCompleted?: boolean;
+  sortOrder?: number;
+};
+
+export type UpdateChecklistItemInput = {
+  roomId?: number | null;
+  title?: string;
+  isCompleted?: boolean;
+  sortOrder?: number;
+};

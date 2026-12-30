@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
+import { DatabaseProvider } from '@/context/database-context';
 import { AppThemeProvider, useThemeContext } from '@/context/theme-context';
 
 SplashScreen.preventAutoHideAsync();
@@ -41,7 +42,9 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <AppThemeProvider>
-      <RootNavigator />
+      <DatabaseProvider>
+        <RootNavigator />
+      </DatabaseProvider>
     </AppThemeProvider>
   );
 }
