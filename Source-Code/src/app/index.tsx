@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { EmergencyHelpModal } from '@/components/ui/emergency-help-modal';
 import { ModeToggle, type AppMode } from '@/components/ui/mode-toggle';
 import { SafetyCheckModal } from '@/components/ui/safety-check-modal';
 import { SurfaceCard } from '@/components/ui/surface-card';
@@ -31,6 +32,7 @@ export default function HomeScreen() {
   const { isCaptureBlocked, flaggedHazards } = useSafety();
   const [appMode, setAppMode] = useState<AppMode>(emergencyBypass ? 'crisis' : 'calm');
   const [showSafetyCheck, setShowSafetyCheck] = useState(false);
+  const [showEmergencyHelp, setShowEmergencyHelp] = useState(false);
 
   useEffect(() => {
     if (emergencyBypass) {
@@ -117,12 +119,7 @@ export default function HomeScreen() {
                   variant="danger"
                   fullWidth
                   style={styles.crisisButton}
-                  onPress={() =>
-                    handleCrisisAction(
-                      'Call Help',
-                      'Emergency call action ready.'
-                    )
-                  }
+                  onPress={() => setShowEmergencyHelp(true)}
                 />
               </View>
             </View>
@@ -132,9 +129,15 @@ export default function HomeScreen() {
         <SafetyCheckModal
           visible={showSafetyCheck}
           onClose={() => setShowSafetyCheck(false)}
-          onCallHelp={() =>
-            handleCrisisAction('Call Help', 'Emergency call action ready.')
-          }
+          onCallHelp={() => {
+            setShowSafetyCheck(false);
+            setShowEmergencyHelp(true);
+          }}
+        />
+
+        <EmergencyHelpModal
+          visible={showEmergencyHelp}
+          onClose={() => setShowEmergencyHelp(false)}
         />
       </ThemedView>
     );
