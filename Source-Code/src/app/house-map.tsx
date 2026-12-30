@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { DamageTimelineModal } from '@/components/ui/damage-timeline-modal';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { TouchButton } from '@/components/ui/touch-button';
 import {
@@ -64,6 +65,7 @@ export default function HouseMapScreen() {
   const [damageTitle, setDamageTitle] = useState('');
   const [titleManuallyEdited, setTitleManuallyEdited] = useState(false);
   const [damageSeverity, setDamageSeverity] = useState<DamageSeverity>('medium');
+  const [timelineDamage, setTimelineDamage] = useState<Damage | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
@@ -208,6 +210,23 @@ export default function HouseMapScreen() {
     }
 
     const updated = await damagesRepository.update(damage.id, { status: nextStatus });
+    if (updated) {
+      setDamages((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+    }
+  };
+
+  const handleTimelineStatusChange = async (
+    damageId: number,
+    status: Damage['status']
+  ) => {
+    if (usingMemoryFallback) {
+      setDamages((prev) =>
+        prev.map((d) => (d.id === damageId ? { ...d, status } : d))
+      );
+      return;
+    }
+
+    const updated = await damagesRepository.update(damageId, { status });
     if (updated) {
       setDamages((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
     }
@@ -519,7 +538,13 @@ export default function HouseMapScreen() {
 
                             <View style={styles.damageActions}>
                               <TouchButton
-                                label={isResolved ? 'Reopen' : 'Mark Resolved'}
+                                label="Timeline"
+                                variant="primary"
+                                style={styles.damageActionBtn}
+                                onPress={() => setTimelineDamage(damage)}
+                              />
+                              <TouchButton
+                                label={isResolved ? 'Reopen' : 'Resolve'}
                                 variant={isResolved ? 'outline' : 'secondary'}
                                 style={styles.damageActionBtn}
                                 onPress={() => void handleToggleResolve(damage)}
@@ -549,6 +574,12 @@ export default function HouseMapScreen() {
           </SafeAreaView>
         </ThemedView>
       </Modal>
+
+      <DamageTimelineModal
+        damage={timelineDamage}
+        onClose={() => setTimelineDamage(null)}
+        onStatusChange={(damageId, status) => void handleTimelineStatusChange(damageId, status)}
+      />
     </ThemedView>
   );
 }

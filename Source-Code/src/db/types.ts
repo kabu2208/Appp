@@ -149,3 +149,23 @@ export type CreateVoiceNoteInput = {
   uri: string;
   durationMs?: number;
 };
+
+export type DamageTimelineStage = 'found' | 'inspect' | 'replace' | 'repair' | 'fixed';
+
+export type DamageTimelineEvent = {
+  id: number;
+  damageId: number;
+  stage: DamageTimelineStage;
+  notes: string | null;
+  photoUri: string | null;
+  cost: number;
+  createdAt: string;
+};
+
+export type CreateDamageTimelineEventInput = {
+  damageId: number;
+  stage: DamageTimelineStage;
+  notes?: string | null;
+  photoUri?: string | null;
+  cost?: number;
+};
