@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { DamageCaptureModal } from '@/components/ui/damage-capture-modal';
 import { EmergencyHelpModal } from '@/components/ui/emergency-help-modal';
 import { ModeToggle, type AppMode } from '@/components/ui/mode-toggle';
 import { SafetyCheckModal } from '@/components/ui/safety-check-modal';
@@ -33,6 +34,7 @@ export default function HomeScreen() {
   const [appMode, setAppMode] = useState<AppMode>(emergencyBypass ? 'crisis' : 'calm');
   const [showSafetyCheck, setShowSafetyCheck] = useState(false);
   const [showEmergencyHelp, setShowEmergencyHelp] = useState(false);
+  const [showDamageCapture, setShowDamageCapture] = useState(false);
 
   useEffect(() => {
     if (emergencyBypass) {
@@ -106,12 +108,7 @@ export default function HomeScreen() {
                   fullWidth
                   disabled={isCaptureBlocked}
                   style={styles.crisisButton}
-                  onPress={() =>
-                    handleCrisisAction(
-                      'Capture Damage',
-                      'Camera capture for damage documentation will open here.'
-                    )
-                  }
+                  onPress={() => setShowDamageCapture(true)}
                 />
 
                 <TouchButton
@@ -138,6 +135,11 @@ export default function HomeScreen() {
         <EmergencyHelpModal
           visible={showEmergencyHelp}
           onClose={() => setShowEmergencyHelp(false)}
+        />
+
+        <DamageCaptureModal
+          visible={showDamageCapture}
+          onClose={() => setShowDamageCapture(false)}
         />
       </ThemedView>
     );
