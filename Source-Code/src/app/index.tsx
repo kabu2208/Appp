@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { DamageCaptureModal } from '@/components/ui/damage-capture-modal';
 import { EmergencyHelpModal } from '@/components/ui/emergency-help-modal';
 import { ModeToggle, type AppMode } from '@/components/ui/mode-toggle';
+import { RecoveryRingCard } from '@/components/ui/recovery-ring-card';
 import { SafetyCheckModal } from '@/components/ui/safety-check-modal';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
@@ -23,6 +24,7 @@ import {
 } from '@/constants/theme';
 import { useAppLock } from '@/context/app-lock-context';
 import { useSafety } from '@/context/safety-context';
+import { damagesRepository, type Damage } from '@/db';
 import { useTheme, useThemeMode } from '@/hooks/use-theme';
 import { Text } from 'react-native';
 
@@ -36,6 +38,24 @@ export default function HomeScreen() {
   const [showSafetyCheck, setShowSafetyCheck] = useState(false);
   const [showEmergencyHelp, setShowEmergencyHelp] = useState(false);
   const [showDamageCapture, setShowDamageCapture] = useState(false);
+  const [damages, setDamages] = useState<Damage[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void damagesRepository
+        .list()
+        .then((rows) => {
+          if (active) setDamages(rows);
+        })
+        .catch(() => {
+          // Ignore if DB unavailable on web
+        });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   useEffect(() => {
     if (emergencyBypass) {
@@ -188,6 +208,8 @@ export default function HomeScreen() {
                 onPress={toggleMode}
               />
             </SurfaceCard>
+
+            <RecoveryRingCard damages={damages} />
 
             <VoiceNotesCard />
 
