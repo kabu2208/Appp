@@ -81,6 +81,8 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [shots, setShots] = useState<CapturedShots>({});
+  const [firstShotOverlays, setFirstShotOverlays] = useState<Partial<Record<ShotType, string>>>({});
+  const [showOverlay, setShowOverlay] = useState(true);
   const [includeLocation, setIncludeLocation] = useState(true);
   const [capturing, setCapturing] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -88,6 +90,7 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
   const currentStep = SHOT_STEPS[activeIndex] ?? SHOT_STEPS[0];
   const allCaptured = SHOT_STEPS.every((s) => Boolean(shots[s.id]));
   const currentShot = shots[currentStep.id];
+  const currentOverlayUri = firstShotOverlays[currentStep.id];
 
   const handleTakeShot = async () => {
     if (!cameraRef.current || capturing) return;
@@ -114,6 +117,9 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
         };
 
         setShots((prev) => ({ ...prev, [currentStep.id]: captured }));
+        setFirstShotOverlays((prev) =>
+          prev[currentStep.id] ? prev : { ...prev, [currentStep.id]: photo.uri }
+        );
 
         void photosRepository
           .create({
@@ -142,6 +148,12 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
   };
 
   const handleRetake = (shotId: ShotType) => {
+    const existing = shots[shotId];
+    if (existing) {
+      setFirstShotOverlays((prev) =>
+        prev[shotId] ? prev : { ...prev, [shotId]: existing.uri }
+      );
+    }
     setShots((prev) => {
       const next = { ...prev };
       delete next[shotId];
@@ -151,11 +163,13 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
     if (idx !== -1) {
       setActiveIndex(idx);
     }
+    setShowOverlay(true);
     setFeedback(null);
   };
 
   const handleResetAll = () => {
     setShots({});
+    setFirstShotOverlays({});
     setActiveIndex(0);
     setFeedback(null);
   };
@@ -298,11 +312,39 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
                   </View>
                 ) : (
                   <View style={styles.cameraWrapper}>
-                    <CameraView
-                      ref={cameraRef}
-                      style={styles.camera}
-                      facing="back"
-                    />
+                    <View style={styles.cameraFrame}>
+                      <CameraView
+                        ref={cameraRef}
+                        style={styles.camera}
+                        facing="back"
+                      />
+                      {currentOverlayUri && showOverlay && (
+                        <Image
+                          source={{ uri: currentOverlayUri }}
+                          style={styles.ghostOverlay}
+                          contentFit="cover"
+                          pointerEvents="none"
+                        />
+                      )}
+                    </View>
+                    {currentOverlayUri && (
+                      <>
+                        <ThemedText type="caption" themeColor="accentText">
+                          Faint overlay of your first photo is shown to help match the
+                          original angle.
+                        </ThemedText>
+                        <TouchButton
+                          label={
+                            showOverlay
+                              ? 'Angle Match Overlay: ON'
+                              : 'Angle Match Overlay: OFF'
+                          }
+                          variant="outline"
+                          fullWidth
+                          onPress={() => setShowOverlay((prev) => !prev)}
+                        />
+                      </>
+                    )}
                     <TouchButton
                       label={capturing ? 'Saving Photo...' : `Capture ${currentStep.title}`}
                       variant="primary"
@@ -430,11 +472,24 @@ const styles = StyleSheet.create({
   cameraWrapper: {
     gap: Spacing.three,
   },
-  camera: {
+  cameraFrame: {
+    position: 'relative',
     width: '100%',
     height: 320,
     borderRadius: Radius.lg,
     overflow: 'hidden',
+  },
+  camera: {
+    width: '100%',
+    height: '100%',
+  },
+  ghostOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    opacity: 0.3,
   },
   captureBtn: {
     minHeight: TouchTarget.comfortable,
