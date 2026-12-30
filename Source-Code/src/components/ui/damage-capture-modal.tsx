@@ -121,17 +121,19 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
           prev[currentStep.id] ? prev : { ...prev, [currentStep.id]: photo.uri }
         );
 
-        void photosRepository
-          .create({
+        try {
+          await photosRepository.create({
             uri: photo.uri,
             caption: `${currentStep.title}: ${currentStep.instruction}`,
             takenAt,
             location,
             sha256,
-          })
-          .catch(() => {
-            // Best-effort local SQLite save
           });
+        } catch {
+          setFeedback(
+            'Photo captured, but saving metadata to local database failed. Export backup or retry.'
+          );
+        }
 
         const nextEmptyIndex = SHOT_STEPS.findIndex(
           (step, idx) => idx > activeIndex && !shots[step.id]

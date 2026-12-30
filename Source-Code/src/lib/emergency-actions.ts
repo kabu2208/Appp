@@ -98,8 +98,16 @@ export async function dialEmergencyNumber(number: string, label: string): Promis
 
 export async function getCurrentLocationSummary(): Promise<string> {
   try {
-    const permission = await Location.requestForegroundPermissionsAsync();
-    if (!permission.granted) {
+    const current = await Location.getForegroundPermissionsAsync();
+    let granted = current.granted;
+    if (!granted) {
+      if (!current.canAskAgain) {
+        return 'Location permission denied in system settings.';
+      }
+      const requested = await Location.requestForegroundPermissionsAsync();
+      granted = requested.granted;
+    }
+    if (!granted) {
       return 'Location permission not granted.';
     }
 

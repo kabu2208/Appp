@@ -62,8 +62,19 @@ export function VoiceNotesCard() {
   const startRecording = async () => {
     setFeedback(null);
     try {
-      const permission = await AudioModule.requestRecordingPermissionsAsync();
-      if (!permission.granted) {
+      const currentPermission = await AudioModule.getRecordingPermissionsAsync();
+      let granted = currentPermission.granted;
+      if (!granted) {
+        if (!currentPermission.canAskAgain) {
+          setFeedback(
+            'Microphone permission is blocked in device settings. Enable it to record voice notes.'
+          );
+          return;
+        }
+        const requested = await AudioModule.requestRecordingPermissionsAsync();
+        granted = requested.granted;
+      }
+      if (!granted) {
         setFeedback('Microphone permission is required to record a voice note.');
         return;
       }

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BackupRestoreCard } from '@/components/ui/backup-restore-card';
+import { DemoModeCard } from '@/components/ui/demo-mode-card';
 import { FixFirstCard } from '@/components/ui/fix-first-card';
 import { RecoveryRingCard } from '@/components/ui/recovery-ring-card';
 import { SurfaceCard } from '@/components/ui/surface-card';
@@ -30,6 +31,7 @@ import {
 } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
 import { generateAndShareClaimPdf } from '@/lib/claim-pdf';
+import { DEMO_TAG } from '@/lib/flood-demo';
 
 function formatRupees(amount: number): string {
   const rounded = Number.isFinite(amount) ? amount : 0;
@@ -139,6 +141,13 @@ export default function SummaryScreen() {
     }
     return null;
   }, [updates, damages, ledgerEntries]);
+
+  const isDemoActive = useMemo(
+    () =>
+      rooms.some((r) => r.name.includes(DEMO_TAG)) ||
+      damages.some((d) => d.title.includes(DEMO_TAG)),
+    [rooms, damages]
+  );
 
   const handleExportPdf = async () => {
     setGeneratingPdf(true);
@@ -259,6 +268,11 @@ export default function SummaryScreen() {
             <FixFirstCard damages={damages} rooms={rooms} />
 
             <BackupRestoreCard onDataChanged={() => void loadSummaryData()} />
+
+            <DemoModeCard
+              isDemoActive={isDemoActive}
+              onDataChanged={() => void loadSummaryData()}
+            />
 
             <SurfaceCard>
               <ThemedText type="heading">{t.moneyTotals}</ThemedText>

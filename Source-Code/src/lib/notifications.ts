@@ -41,6 +41,9 @@ export async function requestNotificationPermission(): Promise<boolean> {
   if (current.granted) {
     return true;
   }
+  if (!current.canAskAgain) {
+    return false;
+  }
   const requested = await Notifications.requestPermissionsAsync();
   return requested.granted;
 }

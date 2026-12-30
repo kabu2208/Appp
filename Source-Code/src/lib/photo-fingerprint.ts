@@ -39,8 +39,13 @@ export async function getOptionalPhotoLocation(
   }
 
   try {
-    const permission = await Location.requestForegroundPermissionsAsync();
-    if (!permission.granted) {
+    const existing = await Location.getForegroundPermissionsAsync();
+    let granted = existing.granted;
+    if (!granted && existing.canAskAgain) {
+      const requested = await Location.requestForegroundPermissionsAsync();
+      granted = requested.granted;
+    }
+    if (!granted) {
       return null;
     }
 
