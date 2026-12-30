@@ -1,0 +1,147 @@
+import { router } from 'expo-router';
+import React from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { SurfaceCard } from '@/components/ui/surface-card';
+import { ThemeSwitcher } from '@/components/ui/theme-switcher';
+import { TouchButton } from '@/components/ui/touch-button';
+import {
+  BottomTabInset,
+  MaxContentWidth,
+  Radius,
+  Spacing,
+  TouchTarget,
+} from '@/constants/theme';
+import { useTheme, useThemeMode } from '@/hooks/use-theme';
+
+export default function HomeScreen() {
+  const colors = useTheme();
+  const { mode, preference, toggleMode } = useThemeMode();
+
+  return (
+    <ThemedView style={styles.screen}>
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            Platform.OS === 'web' && styles.webTopPadding,
+          ]}>
+          <View style={styles.container}>
+            <View style={styles.hero}>
+              <View
+                style={[
+                  styles.badge,
+                  { backgroundColor: colors.accentSubtle, borderColor: colors.accent },
+                ]}>
+                <ThemedText type="smallBold" themeColor="accentText">
+                  Expo Router • SDK 58
+                </ThemedText>
+              </View>
+
+              <ThemedText type="display">Deep Slate &amp; Signal Blue</ThemedText>
+              <ThemedText type="default" themeColor="textSecondary">
+                Built with large accessible text, minimum 56px touch targets, and full
+                light and dark mode support.
+              </ThemedText>
+            </View>
+
+            <SurfaceCard>
+              <ThemedText type="heading">Appearance</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Active mode: {mode === 'dark' ? 'Dark' : 'Light'} (preference: {preference})
+              </ThemedText>
+              <ThemeSwitcher />
+              <TouchButton
+                label={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                variant="secondary"
+                fullWidth
+                onPress={toggleMode}
+              />
+            </SurfaceCard>
+
+            <SurfaceCard>
+              <ThemedText type="heading">Design Highlights</ThemedText>
+              <View style={styles.featureList}>
+                <View style={styles.featureRow}>
+                  <ThemedText type="label">Touch Targets</ThemedText>
+                  <ThemedText type="smallBold" themeColor="accentText">
+                    {TouchTarget.min}px min
+                  </ThemedText>
+                </View>
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
+                <View style={styles.featureRow}>
+                  <ThemedText type="label">Body Text</ThemedText>
+                  <ThemedText type="smallBold" themeColor="accentText">
+                    18px / 28px
+                  </ThemedText>
+                </View>
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
+                <View style={styles.featureRow}>
+                  <ThemedText type="label">Primary Accent</ThemedText>
+                  <ThemedText type="code" themeColor="accentText">
+                    {colors.accent}
+                  </ThemedText>
+                </View>
+              </View>
+
+              <TouchButton
+                label="Open Theme Tokens"
+                variant="primary"
+                fullWidth
+                onPress={() => router.push('/explore')}
+              />
+            </SurfaceCard>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  safeArea: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.four,
+    paddingBottom: BottomTabInset + Spacing.five,
+    alignItems: 'center',
+  },
+  webTopPadding: {
+    paddingTop: TouchTarget.min + Spacing.five,
+  },
+  container: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    gap: Spacing.four,
+  },
+  hero: {
+    gap: Spacing.three,
+  },
+  badge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+  },
+  featureList: {
+    gap: Spacing.three,
+  },
+  featureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
+  divider: {
+    height: 1,
+  },
+});
