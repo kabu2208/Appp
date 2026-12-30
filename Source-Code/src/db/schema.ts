@@ -12,7 +12,7 @@ export const DATABASE_NAME = 'slate_signal.db';
  * Increment this version and append a new entry to `MIGRATIONS`
  * whenever changing the SQLite schema.
  */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export const MIGRATIONS: readonly Migration[] = [
   {
@@ -154,6 +154,25 @@ export const MIGRATIONS: readonly Migration[] = [
         );
 
         CREATE INDEX IF NOT EXISTS idx_timeline_damage_id ON damage_timeline_events (damage_id);
+      `);
+    },
+  },
+  {
+    version: 7,
+    name: 'rupee_ledger_table',
+    up: async (db) => {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS ledger_entries (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          category TEXT NOT NULL CHECK (category IN ('loss', 'repair_spending', 'relief_insurance')),
+          title TEXT NOT NULL,
+          amount REAL NOT NULL DEFAULT 0,
+          notes TEXT,
+          entry_date TEXT NOT NULL DEFAULT (date('now')),
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_ledger_category ON ledger_entries (category);
       `);
     },
   },

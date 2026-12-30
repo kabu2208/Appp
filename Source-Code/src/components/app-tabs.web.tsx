@@ -33,6 +33,9 @@ export default function AppTabs() {
           <TabTrigger name="go-bag" href="/go-bag" asChild>
             <TabButton>Go-Bag</TabButton>
           </TabTrigger>
+          <TabTrigger name="ledger" href="/ledger" asChild>
+            <TabButton>Ledger</TabButton>
+          </TabTrigger>
           <TabTrigger name="guides" href="/guides" asChild>
             <TabButton>Guides</TabButton>
           </TabTrigger>

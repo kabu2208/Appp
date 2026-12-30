@@ -2,6 +2,7 @@ export { closeDatabase, getDatabase, getDatabaseSchemaVersion } from './database
 export { checklistRepository } from './repositories/checklist-repository';
 export { damageTimelineRepository } from './repositories/damage-timeline-repository';
 export { damagesRepository } from './repositories/damages-repository';
+export { ledgerRepository } from './repositories/ledger-repository';
 export { photosRepository } from './repositories/photos-repository';
 export { roomsRepository } from './repositories/rooms-repository';
 export { updatesRepository } from './repositories/updates-repository';
@@ -12,6 +13,7 @@ export type {
   CreateChecklistItemInput,
   CreateDamageInput,
   CreateDamageTimelineEventInput,
+  CreateLedgerEntryInput,
   CreatePhotoInput,
   CreateRoomInput,
   CreateUpdateInput,
@@ -22,6 +24,8 @@ export type {
   DamageTimelineEvent,
   DamageTimelineStage,
   DamageType,
+  LedgerCategory,
+  LedgerEntry,
   Photo,
   Room,
   RoomStatus,

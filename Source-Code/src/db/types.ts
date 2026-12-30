@@ -169,3 +169,23 @@ export type CreateDamageTimelineEventInput = {
   photoUri?: string | null;
   cost?: number;
 };
+
+export type LedgerCategory = 'loss' | 'repair_spending' | 'relief_insurance';
+
+export type LedgerEntry = {
+  id: number;
+  category: LedgerCategory;
+  title: string;
+  amount: number;
+  notes: string | null;
+  entryDate: string;
+  createdAt: string;
+};
+
+export type CreateLedgerEntryInput = {
+  category: LedgerCategory;
+  title: string;
+  amount: number;
+  notes?: string | null;
+  entryDate?: string;
+};
