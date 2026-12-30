@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { BackupRestoreCard } from '@/components/ui/backup-restore-card';
 import { FixFirstCard } from '@/components/ui/fix-first-card';
 import { RecoveryRingCard } from '@/components/ui/recovery-ring-card';
 import { SurfaceCard } from '@/components/ui/surface-card';
@@ -52,30 +53,27 @@ export default function SummaryScreen() {
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [pdfFeedback, setPdfFeedback] = useState<string | null>(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void Promise.all([
+  const loadSummaryData = useCallback(async () => {
+    try {
+      const [damageRows, roomRows, ledgerRows, updateRows] = await Promise.all([
         damagesRepository.list(),
         roomsRepository.list(),
         ledgerRepository.list(),
         updatesRepository.list({ limit: 5 }),
-      ])
-        .then(([damageRows, roomRows, ledgerRows, updateRows]) => {
-          if (!active) return;
-          setDamages(damageRows);
-          setRooms(roomRows);
-          setLedgerEntries(ledgerRows);
-          setUpdates(updateRows);
-        })
-        .catch(() => {
-          // Keep current state if SQLite is unavailable on web
-        });
+      ]);
+      setDamages(damageRows);
+      setRooms(roomRows);
+      setLedgerEntries(ledgerRows);
+      setUpdates(updateRows);
+    } catch {
+      // Keep current state if SQLite is unavailable on web
+    }
+  }, []);
 
-      return () => {
-        active = false;
-      };
-    }, [])
+  useFocusEffect(
+    useCallback(() => {
+      void loadSummaryData();
+    }, [loadSummaryData])
   );
 
   const counts = useMemo(() => {
@@ -259,6 +257,8 @@ export default function SummaryScreen() {
             </SurfaceCard>
 
             <FixFirstCard damages={damages} rooms={rooms} />
+
+            <BackupRestoreCard onDataChanged={() => void loadSummaryData()} />
 
             <SurfaceCard>
               <ThemedText type="heading">{t.moneyTotals}</ThemedText>
