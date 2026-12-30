@@ -8,15 +8,34 @@
     "scheme": "slatesignal",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.slatesignal.recovery",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Slate Signal uses the camera for guided 3-shot damage documentation (wide, close-up, and scale reference).",
+        "NSMicrophoneUsageDescription": "Slate Signal uses the microphone to record voice notes attached to damage recovery.",
+        "NSLocationWhenInUseUsageDescription": "Slate Signal uses your location to attach optional GPS coordinates to damage photos and your family safety SMS draft.",
+        "NSFaceIDUsageDescription": "Slate Signal uses Face ID or biometrics for the optional app lock. Safety and emergency screens are never blocked."
+      }
     },
     "android": {
+      "package": "com.slatesignal.recovery",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B1220",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -30,13 +49,43 @@
         {
           "backgroundColor": "#0B1220",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#0B1220",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Slate Signal to access your camera for guided 3-shot damage photos (wide, close-up, and scale object).",
+          "microphonePermission": "Allow Slate Signal to access your microphone for optional voice notes."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Slate Signal to record voice notes describing room damage."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Slate Signal to attach optional GPS coordinates to damage photos and your family safety SMS draft."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Slate Signal to use biometrics for the optional app lock (safety and emergency screens stay unblocked)."
+        }
+      ],
+      "expo-notifications",
       "expo-sqlite",
       "expo-secure-store",
-      "expo-audio",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-document-picker"
     ],
     "experiments": {
       "typedRoutes": true,
