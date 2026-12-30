@@ -1,9 +1,11 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { useLanguage } from '@/context/language-context';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function AppTabs() {
   const colors = useTheme();
+  const { t } = useLanguage();
 
   return (
     <NativeTabs
@@ -15,7 +17,7 @@ export default function AppTabs() {
         selected: { color: colors.accentText, fontSize: 14, fontWeight: '700' },
       }}>
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t.tabHome}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/home.png')}
           renderingMode="template"
@@ -23,7 +25,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="summary">
-        <NativeTabs.Trigger.Label>Summary</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t.tabSummary}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/explore.png')}
           renderingMode="template"
@@ -31,7 +33,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="house-map">
-        <NativeTabs.Trigger.Label>Map</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t.tabMap}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/explore.png')}
           renderingMode="template"
@@ -39,7 +41,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="go-bag">
-        <NativeTabs.Trigger.Label>Go-Bag</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t.tabGoBag}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/home.png')}
           renderingMode="template"
@@ -47,7 +49,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="ledger">
-        <NativeTabs.Trigger.Label>Ledger</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t.tabLedger}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/home.png')}
           renderingMode="template"
@@ -55,7 +57,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="guides">
-        <NativeTabs.Trigger.Label>Guides</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t.tabGuides}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/explore.png')}
           renderingMode="template"
@@ -63,7 +65,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Theme</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t.tabTheme}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/explore.png')}
           renderingMode="template"

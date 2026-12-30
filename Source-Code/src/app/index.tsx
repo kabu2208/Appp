@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DamageCaptureModal } from '@/components/ui/damage-capture-modal';
 import { EmergencyHelpModal } from '@/components/ui/emergency-help-modal';
+import { LanguageSwitcherCard } from '@/components/ui/language-switcher-card';
 import { ModeToggle, type AppMode } from '@/components/ui/mode-toggle';
 import { RecoveryRingCard } from '@/components/ui/recovery-ring-card';
 import { SafetyCheckModal } from '@/components/ui/safety-check-modal';
@@ -23,6 +24,7 @@ import {
   Typography,
 } from '@/constants/theme';
 import { useAppLock } from '@/context/app-lock-context';
+import { useLanguage } from '@/context/language-context';
 import { useSafety } from '@/context/safety-context';
 import { damagesRepository, type Damage } from '@/db';
 import { useTheme, useThemeMode } from '@/hooks/use-theme';
@@ -31,6 +33,7 @@ import { Text } from 'react-native';
 export default function HomeScreen() {
   const colors = useTheme();
   const { mode, preference, toggleMode } = useThemeMode();
+  const { t } = useLanguage();
   const { emergencyBypass, enterEmergencyBypass, exitEmergencyBypass, isEnabled, lockApp } =
     useAppLock();
   const { isCaptureBlocked, flaggedHazards } = useSafety();
@@ -107,7 +110,7 @@ export default function HomeScreen() {
                       },
                     ]}>
                     <Text style={[styles.hazardBannerTitle, { color: colors.onAccent }]}>
-                      DO NOT ENTER
+                      {t.doNotEnter}
                     </Text>
                     <Text style={[styles.hazardBannerBody, { color: colors.onAccent }]}>
                       Capture blocked due to: {flaggedHazards.join(', ')}.
@@ -116,7 +119,7 @@ export default function HomeScreen() {
                 )}
 
                 <TouchButton
-                  label="Am I Safe"
+                  label={t.amISafe}
                   variant="primary"
                   fullWidth
                   style={styles.crisisButton}
@@ -124,7 +127,7 @@ export default function HomeScreen() {
                 />
 
                 <TouchButton
-                  label={isCaptureBlocked ? 'Capture Damage (Blocked)' : 'Capture Damage'}
+                  label={isCaptureBlocked ? t.captureDamageBlocked : t.captureDamage}
                   variant="secondary"
                   fullWidth
                   disabled={isCaptureBlocked}
@@ -133,7 +136,7 @@ export default function HomeScreen() {
                 />
 
                 <TouchButton
-                  label="Call Help"
+                  label={t.callHelp}
                   variant="danger"
                   fullWidth
                   style={styles.crisisButton}
@@ -188,21 +191,22 @@ export default function HomeScreen() {
                 </ThemedText>
               </View>
 
-              <ThemedText type="display">Deep Slate &amp; Signal Blue</ThemedText>
+              <ThemedText type="display">{t.heroTitle}</ThemedText>
               <ThemedText type="default" themeColor="textSecondary">
-                Built with large accessible text, minimum 56px touch targets, and full
-                light and dark mode support.
+                {t.heroSubtitle}
               </ThemedText>
             </View>
 
+            <LanguageSwitcherCard />
+
             <SurfaceCard>
-              <ThemedText type="heading">Appearance</ThemedText>
+              <ThemedText type="heading">{t.appearance}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Active mode: {mode === 'dark' ? 'Dark' : 'Light'} (preference: {preference})
               </ThemedText>
               <ThemeSwitcher />
               <TouchButton
-                label={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                label={mode === 'dark' ? t.switchToLight : t.switchToDark}
                 variant="secondary"
                 fullWidth
                 onPress={toggleMode}

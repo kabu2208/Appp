@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
+import { useLanguage } from '@/context/language-context';
 import { useTheme } from '@/hooks/use-theme';
 
 export type AppMode = 'calm' | 'crisis';
@@ -11,13 +12,14 @@ type ModeToggleProps = {
   onChange: (next: AppMode) => void;
 };
 
-const OPTIONS: { value: AppMode; label: string }[] = [
-  { value: 'calm', label: 'Calm' },
-  { value: 'crisis', label: 'Crisis' },
-];
-
 export function ModeToggle({ value, onChange }: ModeToggleProps) {
   const colors = useTheme();
+  const { t, fontMultiplier } = useLanguage();
+
+  const options: { value: AppMode; label: string }[] = [
+    { value: 'calm', label: t.calmMode },
+    { value: 'crisis', label: t.crisisMode },
+  ];
 
   return (
     <View
@@ -30,7 +32,7 @@ export function ModeToggle({ value, onChange }: ModeToggleProps) {
           borderColor: value === 'crisis' ? colors.danger : colors.border,
         },
       ]}>
-      {OPTIONS.map((option) => {
+      {options.map((option) => {
         const selected = value === option.value;
         const activeBg = option.value === 'crisis' ? colors.danger : colors.accent;
 
@@ -54,9 +56,12 @@ export function ModeToggle({ value, onChange }: ModeToggleProps) {
             <Text
               style={[
                 styles.label,
-                { color: selected ? colors.onAccent : colors.text },
+                {
+                  color: selected ? colors.onAccent : colors.text,
+                  fontSize: Math.round(Typography.label.fontSize * fontMultiplier),
+                },
               ]}
-              maxFontSizeMultiplier={1.4}>
+              maxFontSizeMultiplier={1.6}>
               {option.label}
             </Text>
           </Pressable>

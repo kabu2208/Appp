@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, type PressableProps, type ViewStyle } from 'react-native';
 
 import { Radius, Spacing, TouchTarget, Typography } from '@/constants/theme';
+import { useLanguage } from '@/context/language-context';
 import { useTheme } from '@/hooks/use-theme';
 
 export type TouchButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
@@ -22,6 +23,7 @@ export function TouchButton({
   ...rest
 }: TouchButtonProps) {
   const colors = useTheme();
+  const { fontMultiplier } = useLanguage();
 
   const backgroundFor = (pressed: boolean) => {
     if (variant === 'primary') {
@@ -64,7 +66,16 @@ export function TouchButton({
         style,
       ]}
       {...rest}>
-      <Text style={[styles.label, { color: textColorFor() }]} maxFontSizeMultiplier={1.6}>
+      <Text
+        style={[
+          styles.label,
+          {
+            color: textColorFor(),
+            fontSize: Math.round(Typography.label.fontSize * fontMultiplier),
+            lineHeight: Math.round(Typography.label.lineHeight * fontMultiplier),
+          },
+        ]}
+        maxFontSizeMultiplier={1.8}>
         {label}
       </Text>
     </Pressable>

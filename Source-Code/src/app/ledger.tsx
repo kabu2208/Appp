@@ -22,6 +22,7 @@ import {
   TouchTarget,
   Typography,
 } from '@/constants/theme';
+import { useLanguage } from '@/context/language-context';
 import { ledgerRepository, type LedgerCategory, type LedgerEntry } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -53,6 +54,7 @@ function formatRupees(amount: number): string {
 
 export default function RupeeLedgerScreen() {
   const colors = useTheme();
+  const { t } = useLanguage();
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [filter, setFilter] = useState<'all' | LedgerCategory>('all');
   const [category, setCategory] = useState<LedgerCategory>('loss');
@@ -169,15 +171,14 @@ export default function RupeeLedgerScreen() {
           ]}>
           <View style={styles.container}>
             <View style={styles.header}>
-              <ThemedText type="title">Rupee Ledger</ThemedText>
+              <ThemedText type="title">{t.ledgerTitle}</ThemedText>
               <ThemedText type="default" themeColor="textSecondary">
-                Track estimated loss, repair spending, and relief or insurance received
-                in ₹.
+                {t.ledgerSubtitle}
               </ThemedText>
             </View>
 
             <SurfaceCard>
-              <ThemedText type="heading">Summary (₹)</ThemedText>
+              <ThemedText type="heading">{t.summaryRupees}</ThemedText>
               <View style={styles.summaryGrid}>
                 <View
                   style={[
@@ -188,7 +189,7 @@ export default function RupeeLedgerScreen() {
                     },
                   ]}>
                   <ThemedText type="caption" themeColor="textSecondary">
-                    Estimated Loss
+                    {t.estimatedLoss}
                   </ThemedText>
                   <ThemedText type="heading" themeColor="danger">
                     {formatRupees(totals.loss)}
@@ -204,7 +205,7 @@ export default function RupeeLedgerScreen() {
                     },
                   ]}>
                   <ThemedText type="caption" themeColor="textSecondary">
-                    Repair Spending
+                    {t.repairSpending}
                   </ThemedText>
                   <ThemedText type="heading" themeColor="warning">
                     {formatRupees(totals.repair)}
@@ -220,7 +221,7 @@ export default function RupeeLedgerScreen() {
                     },
                   ]}>
                   <ThemedText type="caption" themeColor="textSecondary">
-                    Relief / Insurance
+                    {t.reliefInsurance}
                   </ThemedText>
                   <ThemedText type="heading" themeColor="success">
                     {formatRupees(totals.relief)}
@@ -236,7 +237,7 @@ export default function RupeeLedgerScreen() {
                     },
                   ]}>
                   <ThemedText type="caption" themeColor="textSecondary">
-                    Net Impact
+                    {t.netImpact}
                   </ThemedText>
                   <ThemedText type="heading" themeColor="accentText">
                     {formatRupees(totals.netOutOfPocket)}
@@ -246,7 +247,7 @@ export default function RupeeLedgerScreen() {
             </SurfaceCard>
 
             <SurfaceCard>
-              <ThemedText type="heading">Add Ledger Entry</ThemedText>
+              <ThemedText type="heading">{t.addLedgerEntry}</ThemedText>
 
               <View
                 accessibilityRole="radiogroup"
@@ -332,7 +333,7 @@ export default function RupeeLedgerScreen() {
               />
 
               <TouchButton
-                label="Add to Rupee Ledger"
+                label={t.addToLedger}
                 variant="primary"
                 fullWidth
                 onPress={() => void handleAddEntry()}

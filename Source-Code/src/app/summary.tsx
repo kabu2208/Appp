@@ -16,6 +16,7 @@ import {
   Spacing,
   TouchTarget,
 } from '@/constants/theme';
+import { useLanguage } from '@/context/language-context';
 import {
   damagesRepository,
   ledgerRepository,
@@ -43,6 +44,7 @@ function formatRupees(amount: number): string {
 
 export default function SummaryScreen() {
   const colors = useTheme();
+  const { t } = useLanguage();
   const [damages, setDamages] = useState<Damage[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [ledgerEntries, setLedgerEntries] = useState<LedgerEntry[]>([]);
@@ -167,15 +169,14 @@ export default function SummaryScreen() {
           ]}>
           <View style={styles.container}>
             <View style={styles.header}>
-              <ThemedText type="title">Summary</ThemedText>
+              <ThemedText type="title">{t.summaryTitle}</ThemedText>
               <ThemedText type="default" themeColor="textSecondary">
-                Overview of damage counts, severity-weighted recovery, rupee totals,
-                and latest activity.
+                {t.summarySubtitle}
               </ThemedText>
             </View>
 
             <SurfaceCard>
-              <ThemedText type="heading">Damage Counts</ThemedText>
+              <ThemedText type="heading">{t.damageCounts}</ThemedText>
               <View style={styles.grid}>
                 <View
                   style={[
@@ -188,7 +189,7 @@ export default function SummaryScreen() {
                   <ThemedText type="title" themeColor="accentText">
                     {counts.open}
                   </ThemedText>
-                  <ThemedText type="smallBold">Open</ThemedText>
+                  <ThemedText type="smallBold">{t.open}</ThemedText>
                 </View>
 
                 <View
@@ -202,7 +203,7 @@ export default function SummaryScreen() {
                   <ThemedText type="title" themeColor="warning">
                     {counts.inRepair}
                   </ThemedText>
-                  <ThemedText type="smallBold">In Repair</ThemedText>
+                  <ThemedText type="smallBold">{t.inRepair}</ThemedText>
                 </View>
 
                 <View
@@ -216,7 +217,7 @@ export default function SummaryScreen() {
                   <ThemedText type="title" themeColor="success">
                     {counts.fixed}
                   </ThemedText>
-                  <ThemedText type="smallBold">Fixed</ThemedText>
+                  <ThemedText type="smallBold">{t.fixed}</ThemedText>
                 </View>
 
                 <View
@@ -230,7 +231,7 @@ export default function SummaryScreen() {
                   <ThemedText type="title" themeColor="danger">
                     {counts.severe}
                   </ThemedText>
-                  <ThemedText type="smallBold">Severe (Open)</ThemedText>
+                  <ThemedText type="smallBold">{t.severeOpen}</ThemedText>
                 </View>
               </View>
             </SurfaceCard>
@@ -238,13 +239,13 @@ export default function SummaryScreen() {
             <RecoveryRingCard damages={damages} />
 
             <SurfaceCard>
-              <ThemedText type="heading">Claim-Ready PDF</ThemedText>
+              <ThemedText type="heading">{t.claimReadyPdf}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 Export photos by room with timestamps, SHA-256 fingerprints, timeline,
                 and ₹ costs, then share it.
               </ThemedText>
               <TouchButton
-                label={generatingPdf ? 'Generating PDF...' : 'Generate & Share Claim PDF'}
+                label={generatingPdf ? 'Generating PDF...' : t.generateSharePdf}
                 variant="primary"
                 fullWidth
                 disabled={generatingPdf}
@@ -260,31 +261,31 @@ export default function SummaryScreen() {
             <FixFirstCard damages={damages} rooms={rooms} />
 
             <SurfaceCard>
-              <ThemedText type="heading">Money Totals (₹)</ThemedText>
+              <ThemedText type="heading">{t.moneyTotals}</ThemedText>
               <View style={styles.moneyList}>
                 <View style={styles.moneyRow}>
-                  <ThemedText type="label">Estimated Loss</ThemedText>
+                  <ThemedText type="label">{t.estimatedLoss}</ThemedText>
                   <ThemedText type="heading" themeColor="danger">
                     {formatRupees(moneyTotals.loss)}
                   </ThemedText>
                 </View>
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.moneyRow}>
-                  <ThemedText type="label">Repair Spending</ThemedText>
+                  <ThemedText type="label">{t.repairSpending}</ThemedText>
                   <ThemedText type="heading" themeColor="warning">
                     {formatRupees(moneyTotals.repair)}
                   </ThemedText>
                 </View>
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.moneyRow}>
-                  <ThemedText type="label">Relief / Insurance</ThemedText>
+                  <ThemedText type="label">{t.reliefInsurance}</ThemedText>
                   <ThemedText type="heading" themeColor="success">
                     {formatRupees(moneyTotals.relief)}
                   </ThemedText>
                 </View>
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.moneyRow}>
-                  <ThemedText type="label">Net Impact</ThemedText>
+                  <ThemedText type="label">{t.netImpact}</ThemedText>
                   <ThemedText type="heading" themeColor="accentText">
                     {formatRupees(moneyTotals.net)}
                   </ThemedText>
@@ -293,7 +294,7 @@ export default function SummaryScreen() {
             </SurfaceCard>
 
             <SurfaceCard>
-              <ThemedText type="heading">Last Update</ThemedText>
+              <ThemedText type="heading">{t.lastUpdate}</ThemedText>
               {lastUpdate ? (
                 <View style={styles.updateBox}>
                   <ThemedText type="caption" themeColor="accentText">
@@ -309,13 +310,13 @@ export default function SummaryScreen() {
 
               <View style={styles.navActions}>
                 <TouchButton
-                  label="Open House Map"
+                  label={t.openHouseMap}
                   variant="primary"
                   style={styles.navBtn}
                   onPress={() => router.push('/house-map')}
                 />
                 <TouchButton
-                  label="Open Rupee Ledger"
+                  label={t.openRupeeLedger}
                   variant="secondary"
                   style={styles.navBtn}
                   onPress={() => router.push('/ledger')}

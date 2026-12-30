@@ -9,15 +9,18 @@ import {
   TouchTarget,
   Typography,
 } from '@/constants/theme';
-import { NDMA_GUIDES, type DisasterId } from '@/data/ndma-guides';
+import { useLanguage } from '@/context/language-context';
+import { NDMA_GUIDES_BY_LANG, type DisasterId } from '@/data/ndma-guides';
 import { useTheme } from '@/hooks/use-theme';
 
 export function OfflineGuidesSection() {
   const colors = useTheme();
+  const { language, fontMultiplier, t } = useLanguage();
   const [selectedId, setSelectedId] = useState<DisasterId>('flood');
 
+  const guides = NDMA_GUIDES_BY_LANG[language];
   const activeGuide =
-    NDMA_GUIDES.find((guide) => guide.id === selectedId) ?? NDMA_GUIDES[0];
+    guides.find((guide) => guide.id === selectedId) ?? guides[0];
 
   const handleOpenSource = () => {
     void Linking.openURL(activeGuide.sourceUrl).catch(() => {
@@ -29,15 +32,15 @@ export function OfflineGuidesSection() {
     <View style={styles.wrapper}>
       <View
         accessibilityRole="tablist"
-        accessibilityLabel="Offline disaster guides"
+        accessibilityLabel={t.guidesTitle}
         style={styles.selectorGrid}>
-        {NDMA_GUIDES.map((guide) => {
+        {guides.map((guide) => {
           const selected = guide.id === activeGuide.id;
           return (
             <Pressable
               key={guide.id}
               accessibilityRole="tab"
-              accessibilityLabel={`${guide.title} offline guide`}
+              accessibilityLabel={guide.title}
               accessibilityState={{ selected }}
               onPress={() => setSelectedId(guide.id)}
               style={({ pressed }) => [
@@ -54,7 +57,11 @@ export function OfflineGuidesSection() {
               <Text
                 style={[
                   styles.selectorLabel,
-                  { color: selected ? colors.onAccent : colors.text },
+                  {
+                    color: selected ? colors.onAccent : colors.text,
+                    fontSize: Typography.label.fontSize * fontMultiplier,
+                    lineHeight: Typography.label.lineHeight * fontMultiplier,
+                  },
                 ]}>
                 {guide.title}
               </Text>
@@ -71,7 +78,7 @@ export function OfflineGuidesSection() {
               { backgroundColor: colors.accentSubtle, borderColor: colors.accent },
             ]}>
             <ThemedText type="caption" themeColor="accentText">
-              Offline Ready
+              {t.offlineReady}
             </ThemedText>
           </View>
         </View>
@@ -84,7 +91,7 @@ export function OfflineGuidesSection() {
 
       <SurfaceCard style={{ borderColor: colors.accent }}>
         <ThemedText type="heading" themeColor="accentText">
-          Do Now
+          {t.doNow}
         </ThemedText>
         <View style={styles.bulletList}>
           {activeGuide.doNow.map((line, index) => (
@@ -100,7 +107,7 @@ export function OfflineGuidesSection() {
 
       <SurfaceCard style={{ borderColor: colors.danger }}>
         <ThemedText type="heading" themeColor="danger">
-          Never Do
+          {t.neverDo}
         </ThemedText>
         <View style={styles.bulletList}>
           {activeGuide.neverDo.map((line, index) => (
@@ -116,7 +123,7 @@ export function OfflineGuidesSection() {
 
       <SurfaceCard style={{ borderColor: colors.success }}>
         <ThemedText type="heading" themeColor="success">
-          After
+          {t.after}
         </ThemedText>
         <View style={styles.bulletList}>
           {activeGuide.after.map((line, index) => (
@@ -131,20 +138,19 @@ export function OfflineGuidesSection() {
       </SurfaceCard>
 
       <SurfaceCard>
-        <ThemedText type="smallBold">Source</ThemedText>
+        <ThemedText type="smallBold">{t.source}</ThemedText>
         <ThemedText type="default" themeColor="textSecondary">
           {activeGuide.sourceTitle}
         </ThemedText>
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel={`Open source: ${activeGuide.sourceTitle}`}
+          accessibilityLabel={activeGuide.sourceTitle}
           onPress={handleOpenSource}
           style={styles.sourceLink}>
           <ThemedText type="linkPrimary">{activeGuide.sourceUrl}</ThemedText>
         </Pressable>
         <ThemedText type="caption" themeColor="textSecondary">
-          National Disaster Management Authority (NDMA), Government of India. Saved
-          locally for offline access.
+          {t.ndmaNote}
         </ThemedText>
       </SurfaceCard>
     </View>
@@ -171,7 +177,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   selectorLabel: {
-    ...Typography.label,
     fontWeight: '700',
   },
   badgeRow: {

@@ -21,6 +21,7 @@ import {
   Typography,
 } from '@/constants/theme';
 import { HAZARD_QUESTIONS, useSafety } from '@/context/safety-context';
+import { useLanguage } from '@/context/language-context';
 import { useTheme } from '@/hooks/use-theme';
 
 type SafetyCheckModalProps = {
@@ -35,6 +36,7 @@ export function SafetyCheckModal({
   onCallHelp,
 }: SafetyCheckModalProps) {
   const colors = useTheme();
+  const { t } = useLanguage();
   const {
     answers,
     hasHazard,
@@ -55,10 +57,9 @@ export function SafetyCheckModal({
           <ScrollView contentContainerStyle={styles.scrollContent}>
             <View style={styles.container}>
               <View style={styles.header}>
-                <ThemedText type="title">Am I Safe?</ThemedText>
+                <ThemedText type="title">{t.safetyCheckTitle}</ThemedText>
                 <ThemedText type="default" themeColor="textSecondary">
-                  Check each hazard before entering. Answering Yes to any item blocks
-                  damage capture.
+                  {t.safetyCheckSubtitle}
                 </ThemedText>
               </View>
 
@@ -73,7 +74,7 @@ export function SafetyCheckModal({
                     },
                   ]}>
                   <Text style={[styles.alertTitle, { color: colors.onAccent }]}>
-                    DO NOT ENTER
+                    {t.doNotEnter}
                   </Text>
                   <Text style={[styles.alertBody, { color: colors.onAccent }]}>
                     Hazard detected: {flaggedHazards.join(', ')}. Damage capture is

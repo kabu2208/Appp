@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { LanguageSwitcherCard } from '@/components/ui/language-switcher-card';
 import { SecuritySettingsCard } from '@/components/ui/security-settings-card';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
@@ -15,11 +16,13 @@ import {
   Spacing,
   TouchTarget,
 } from '@/constants/theme';
+import { useLanguage } from '@/context/language-context';
 import { useTheme, useThemeMode } from '@/hooks/use-theme';
 
 export default function ThemeScreen() {
   const colors = useTheme();
   const { mode } = useThemeMode();
+  const { t } = useLanguage();
   const [tapCount, setTapCount] = useState(0);
 
   const swatches: { label: string; value: string }[] = [
@@ -41,15 +44,16 @@ export default function ThemeScreen() {
           ]}>
           <View style={styles.container}>
             <View style={styles.header}>
-              <ThemedText type="title">Theme &amp; Accessibility</ThemedText>
+              <ThemedText type="title">{t.themeTitle}</ThemedText>
               <ThemedText type="default" themeColor="textSecondary">
-                Currently showing {mode} mode tokens. Every interactive control below
-                meets the {TouchTarget.min}px minimum height.
+                {t.themeSubtitle}
               </ThemedText>
             </View>
 
+            <LanguageSwitcherCard />
+
             <SurfaceCard>
-              <ThemedText type="heading">Mode Selection</ThemedText>
+              <ThemedText type="heading">{t.modeSelection}</ThemedText>
               <ThemeSwitcher />
             </SurfaceCard>
 

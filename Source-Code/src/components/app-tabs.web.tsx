@@ -16,34 +16,37 @@ import {
   TouchTarget,
   Typography,
 } from '@/constants/theme';
+import { useLanguage } from '@/context/language-context';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function AppTabs() {
+  const { t } = useLanguage();
+
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+            <TabButton>{t.tabHome}</TabButton>
           </TabTrigger>
           <TabTrigger name="summary" href="/summary" asChild>
-            <TabButton>Summary</TabButton>
+            <TabButton>{t.tabSummary}</TabButton>
           </TabTrigger>
           <TabTrigger name="house-map" href="/house-map" asChild>
-            <TabButton>Map</TabButton>
+            <TabButton>{t.tabMap}</TabButton>
           </TabTrigger>
           <TabTrigger name="go-bag" href="/go-bag" asChild>
-            <TabButton>Go-Bag</TabButton>
+            <TabButton>{t.tabGoBag}</TabButton>
           </TabTrigger>
           <TabTrigger name="ledger" href="/ledger" asChild>
-            <TabButton>Ledger</TabButton>
+            <TabButton>{t.tabLedger}</TabButton>
           </TabTrigger>
           <TabTrigger name="guides" href="/guides" asChild>
-            <TabButton>Guides</TabButton>
+            <TabButton>{t.tabGuides}</TabButton>
           </TabTrigger>
           <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Theme</TabButton>
+            <TabButton>{t.tabTheme}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

@@ -34,6 +34,7 @@ import {
   type DamageType,
   type Room,
 } from '@/db';
+import { useLanguage } from '@/context/language-context';
 import { useTheme } from '@/hooks/use-theme';
 import {
   DAMAGE_TYPE_OPTIONS,
@@ -58,6 +59,7 @@ const LEGEND_ITEMS: { severity: DamageSeverity | null; label: string }[] = [
 
 export default function HouseMapScreen() {
   const colors = useTheme();
+  const { t } = useLanguage();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [damages, setDamages] = useState<Damage[]>([]);
   const [usingMemoryFallback, setUsingMemoryFallback] = useState(false);
@@ -253,10 +255,9 @@ export default function HouseMapScreen() {
           ]}>
           <View style={styles.container}>
             <View style={styles.header}>
-              <ThemedText type="title">House Map</ThemedText>
+              <ThemedText type="title">{t.houseMapTitle}</ThemedText>
               <ThemedText type="default" themeColor="textSecondary">
-                Tap any room to log or manage damages. Each room’s color reflects its
-                worst open damage.
+                {t.houseMapSubtitle}
               </ThemedText>
             </View>
 
@@ -265,7 +266,7 @@ export default function HouseMapScreen() {
             <FixFirstCard damages={damages} rooms={rooms} />
 
             <SurfaceCard>
-              <ThemedText type="smallBold">Severity Legend</ThemedText>
+              <ThemedText type="smallBold">{t.severityLegend}</ThemedText>
               <View style={styles.legendRow}>
                 {LEGEND_ITEMS.map((item) => {
                   const styleMeta = getSeverityColors(item.severity, colors);

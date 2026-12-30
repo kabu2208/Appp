@@ -22,6 +22,7 @@ import {
   TouchTarget,
   Typography,
 } from '@/constants/theme';
+import { useLanguage } from '@/context/language-context';
 import { checklistRepository, type ChecklistItem } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
 import {
@@ -42,6 +43,7 @@ const STARTER_ITEMS: { title: string; expiryDate: string | null }[] = [
 
 export default function GoBagScreen() {
   const colors = useTheme();
+  const { t } = useLanguage();
   const [items, setItems] = useState<ChecklistItem[]>([]);
   const [titleInput, setTitleInput] = useState('');
   const [expiryInput, setExpiryInput] = useState('');
@@ -255,9 +257,9 @@ export default function GoBagScreen() {
           ]}>
           <View style={styles.container}>
             <View style={styles.header}>
-              <ThemedText type="title">Go-Bag Checklist</ThemedText>
+              <ThemedText type="title">{t.goBagTitle}</ThemedText>
               <ThemedText type="default" themeColor="textSecondary">
-                Track emergency supplies, expiry dates, and local expiry reminders.
+                {t.goBagSubtitle}
               </ThemedText>
             </View>
 
@@ -268,7 +270,7 @@ export default function GoBagScreen() {
                     {stats.packed}/{stats.total}
                   </ThemedText>
                   <ThemedText type="caption" themeColor="textSecondary">
-                    Packed
+                    {t.packed}
                   </ThemedText>
                 </View>
                 <View style={styles.statBox}>
@@ -276,7 +278,7 @@ export default function GoBagScreen() {
                     {stats.soon}
                   </ThemedText>
                   <ThemedText type="caption" themeColor="textSecondary">
-                    Expiring Soon
+                    {t.expiringSoon}
                   </ThemedText>
                 </View>
                 <View style={styles.statBox}>
@@ -284,14 +286,14 @@ export default function GoBagScreen() {
                     {stats.expired}
                   </ThemedText>
                   <ThemedText type="caption" themeColor="textSecondary">
-                    Expired
+                    {t.expired}
                   </ThemedText>
                 </View>
               </View>
             </SurfaceCard>
 
             <SurfaceCard>
-              <ThemedText type="heading">Add Go-Bag Item</ThemedText>
+              <ThemedText type="heading">{t.addGoBagItem}</ThemedText>
 
               <TextInput
                 value={titleInput}
@@ -327,7 +329,7 @@ export default function GoBagScreen() {
               />
 
               <TouchButton
-                label="Add Item"
+                label={t.addItem}
                 variant="primary"
                 fullWidth
                 onPress={() => void handleAddItem()}

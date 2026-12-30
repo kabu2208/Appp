@@ -11,8 +11,11 @@ import {
   Spacing,
   TouchTarget,
 } from '@/constants/theme';
+import { useLanguage } from '@/context/language-context';
 
 export default function GuidesScreen() {
+  const { t } = useLanguage();
+
   return (
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -23,10 +26,9 @@ export default function GuidesScreen() {
           ]}>
           <View style={styles.container}>
             <View style={styles.header}>
-              <ThemedText type="title">Offline Safety Guides</ThemedText>
+              <ThemedText type="title">{t.guidesTitle}</ThemedText>
               <ThemedText type="default" themeColor="textSecondary">
-                Action cards for Flood, Cyclone, Fire, and Earthquake based on NDMA
-                India guidance. Available with no internet connection.
+                {t.guidesSubtitle}
               </ThemedText>
             </View>
 
