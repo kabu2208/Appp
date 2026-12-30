@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,12 +16,34 @@ import {
   Spacing,
   TouchTarget,
 } from '@/constants/theme';
+import { useAppLock } from '@/context/app-lock-context';
 import { useTheme, useThemeMode } from '@/hooks/use-theme';
 
 export default function HomeScreen() {
   const colors = useTheme();
   const { mode, preference, toggleMode } = useThemeMode();
-  const [appMode, setAppMode] = useState<AppMode>('calm');
+  const { emergencyBypass, enterEmergencyBypass, exitEmergencyBypass, isEnabled, lockApp } =
+    useAppLock();
+  const [appMode, setAppMode] = useState<AppMode>(emergencyBypass ? 'crisis' : 'calm');
+
+  useEffect(() => {
+    if (emergencyBypass) {
+      setAppMode('crisis');
+    }
+  }, [emergencyBypass]);
+
+  const handleModeChange = (next: AppMode) => {
+    setAppMode(next);
+    if (next === 'crisis') {
+      // Never allow the optional app lock to interrupt Crisis/Emergency mode.
+      enterEmergencyBypass();
+    } else if (emergencyBypass) {
+      exitEmergencyBypass();
+      if (isEnabled) {
+        lockApp();
+      }
+    }
+  };
 
   const handleCrisisAction = (title: string, message: string) => {
     if (Platform.OS === 'web') {
@@ -41,7 +63,7 @@ export default function HomeScreen() {
               Platform.OS === 'web' && styles.webTopPadding,
             ]}>
             <View style={styles.container}>
-              <ModeToggle value={appMode} onChange={setAppMode} />
+              <ModeToggle value={appMode} onChange={handleModeChange} />
 
               <View style={styles.crisisActions}>
                 <TouchButton
@@ -99,7 +121,7 @@ export default function HomeScreen() {
             Platform.OS === 'web' && styles.webTopPadding,
           ]}>
           <View style={styles.container}>
-            <ModeToggle value={appMode} onChange={setAppMode} />
+            <ModeToggle value={appMode} onChange={handleModeChange} />
 
             <View style={styles.hero}>
               <View

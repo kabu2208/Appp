@@ -5,6 +5,8 @@ import { useMemo } from 'react';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
+import { LockScreen } from '@/components/ui/lock-screen';
+import { AppLockProvider, useAppLock } from '@/context/app-lock-context';
 import { DatabaseProvider } from '@/context/database-context';
 import { AppThemeProvider, useThemeContext } from '@/context/theme-context';
 
@@ -12,6 +14,7 @@ SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
   const { isDark, colors } = useThemeContext();
+  const { isHydrated, isLocked, emergencyBypass } = useAppLock();
 
   const navigationTheme = useMemo(() => {
     const base = isDark ? DarkTheme : DefaultTheme;
@@ -30,11 +33,14 @@ function RootNavigator() {
     };
   }, [isDark, colors]);
 
+  // Never block safety/emergency screens when emergency bypass is active.
+  const showLockScreen = isHydrated && isLocked && !emergencyBypass;
+
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <AnimatedSplashOverlay />
-      <AppTabs />
+      {showLockScreen ? <LockScreen /> : <AppTabs />}
     </ThemeProvider>
   );
 }
@@ -43,7 +49,9 @@ export default function RootLayout() {
   return (
     <AppThemeProvider>
       <DatabaseProvider>
-        <RootNavigator />
+        <AppLockProvider>
+          <RootNavigator />
+        </AppLockProvider>
       </DatabaseProvider>
     </AppThemeProvider>
   );

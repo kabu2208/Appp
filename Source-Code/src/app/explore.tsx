@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { SecuritySettingsCard } from '@/components/ui/security-settings-card';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import { TouchButton } from '@/components/ui/touch-button';
@@ -51,6 +52,8 @@ export default function ThemeScreen() {
               <ThemedText type="heading">Mode Selection</ThemedText>
               <ThemeSwitcher />
             </SurfaceCard>
+
+            <SecuritySettingsCard />
 
             <SurfaceCard>
               <ThemedText type="heading">Color Tokens</ThemedText>
