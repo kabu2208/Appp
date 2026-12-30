@@ -49,6 +49,8 @@ export type Photo = {
   damageId: number | null;
   uri: string;
   caption: string | null;
+  location: string | null;
+  sha256: string | null;
   takenAt: string;
   createdAt: string;
 };
@@ -58,6 +60,8 @@ export type CreatePhotoInput = {
   damageId?: number | null;
   uri: string;
   caption?: string | null;
+  location?: string | null;
+  sha256?: string | null;
   takenAt?: string;
 };
 
@@ -65,6 +69,8 @@ export type UpdatePhotoInput = {
   roomId?: number | null;
   damageId?: number | null;
   caption?: string | null;
+  location?: string | null;
+  sha256?: string | null;
 };
 
 export type UpdateEntry = {

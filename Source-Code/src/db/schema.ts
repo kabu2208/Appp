@@ -12,7 +12,7 @@ export const DATABASE_NAME = 'slate_signal.db';
  * Increment this version and append a new entry to `MIGRATIONS`
  * whenever changing the SQLite schema.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const MIGRATIONS: readonly Migration[] = [
   {
@@ -96,6 +96,16 @@ export const MIGRATIONS: readonly Migration[] = [
         ALTER TABLE checklist_items ADD COLUMN expiry_date TEXT;
         ALTER TABLE checklist_items ADD COLUMN reminder_id TEXT;
         ALTER TABLE checklist_items ADD COLUMN reminder_days_before INTEGER;
+      `);
+    },
+  },
+  {
+    version: 3,
+    name: 'photo_location_and_sha256',
+    up: async (db) => {
+      await db.execAsync(`
+        ALTER TABLE photos ADD COLUMN location TEXT;
+        ALTER TABLE photos ADD COLUMN sha256 TEXT;
       `);
     },
   },

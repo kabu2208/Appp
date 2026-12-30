@@ -7,6 +7,8 @@ type PhotoRow = {
   damage_id: number | null;
   uri: string;
   caption: string | null;
+  location: string | null;
+  sha256: string | null;
   taken_at: string;
   created_at: string;
 };
@@ -18,6 +20,8 @@ function mapPhoto(row: PhotoRow): Photo {
     damageId: row.damage_id,
     uri: row.uri,
     caption: row.caption,
+    location: row.location,
+    sha256: row.sha256,
     takenAt: row.taken_at,
     createdAt: row.created_at,
   };
@@ -56,12 +60,14 @@ export const photosRepository = {
     const db = await getDatabase();
     const timestamp = nowIso();
     const result = await db.runAsync(
-      `INSERT INTO photos (room_id, damage_id, uri, caption, taken_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO photos (room_id, damage_id, uri, caption, location, sha256, taken_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       input.roomId ?? null,
       input.damageId ?? null,
       input.uri,
       input.caption ?? null,
+      input.location ?? null,
+      input.sha256 ?? null,
       input.takenAt ?? timestamp,
       timestamp
     );
@@ -81,11 +87,13 @@ export const photosRepository = {
     const db = await getDatabase();
     await db.runAsync(
       `UPDATE photos
-       SET room_id = ?, damage_id = ?, caption = ?
+       SET room_id = ?, damage_id = ?, caption = ?, location = ?, sha256 = ?
        WHERE id = ?`,
       input.roomId === undefined ? existing.roomId : input.roomId,
       input.damageId === undefined ? existing.damageId : input.damageId,
       input.caption === undefined ? existing.caption : input.caption,
+      input.location === undefined ? existing.location : input.location,
+      input.sha256 === undefined ? existing.sha256 : input.sha256,
       id
     );
     return this.getById(id);

@@ -24,6 +24,10 @@ import {
 } from '@/constants/theme';
 import { photosRepository } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
+import {
+  computePhotoSha256,
+  getOptionalPhotoLocation,
+} from '@/lib/photo-fingerprint';
 
 export type ShotType = 'wide' | 'closeup' | 'scale';
 
@@ -56,7 +60,14 @@ const SHOT_STEPS: readonly ShotStep[] = [
   },
 ];
 
-type CapturedShots = Partial<Record<ShotType, string>>;
+type CapturedShot = {
+  uri: string;
+  takenAt: string;
+  location: string | null;
+  sha256: string;
+};
+
+type CapturedShots = Partial<Record<ShotType, CapturedShot>>;
 
 type DamageCaptureModalProps = {
   visible: boolean;
@@ -70,12 +81,13 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [shots, setShots] = useState<CapturedShots>({});
+  const [includeLocation, setIncludeLocation] = useState(true);
   const [capturing, setCapturing] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const currentStep = SHOT_STEPS[activeIndex] ?? SHOT_STEPS[0];
   const allCaptured = SHOT_STEPS.every((s) => Boolean(shots[s.id]));
-  const currentUri = shots[currentStep.id];
+  const currentShot = shots[currentStep.id];
 
   const handleTakeShot = async () => {
     if (!cameraRef.current || capturing) return;
@@ -88,12 +100,28 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
       });
 
       if (photo?.uri) {
-        setShots((prev) => ({ ...prev, [currentStep.id]: photo.uri }));
+        const takenAt = new Date().toISOString();
+        const [sha256, location] = await Promise.all([
+          computePhotoSha256(photo.uri, takenAt),
+          getOptionalPhotoLocation(includeLocation),
+        ]);
+
+        const captured: CapturedShot = {
+          uri: photo.uri,
+          takenAt,
+          location,
+          sha256,
+        };
+
+        setShots((prev) => ({ ...prev, [currentStep.id]: captured }));
 
         void photosRepository
           .create({
             uri: photo.uri,
             caption: `${currentStep.title}: ${currentStep.instruction}`,
+            takenAt,
+            location,
+            sha256,
           })
           .catch(() => {
             // Best-effort local SQLite save
@@ -145,10 +173,21 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
               <View style={styles.header}>
                 <ThemedText type="title">Guided 3-Shot Capture</ThemedText>
                 <ThemedText type="default" themeColor="textSecondary">
-                  Take 3 photos for clear documentation: Wide, Close-Up, and Close-Up
-                  with an object for scale.
+                  Take 3 photos: Wide, Close-Up, and Close-Up with scale. Each photo is
+                  saved with date/time, optional location, and a SHA-256 fingerprint.
                 </ThemedText>
               </View>
+
+              <TouchButton
+                label={
+                  includeLocation
+                    ? 'Optional GPS Location: ON'
+                    : 'Optional GPS Location: OFF'
+                }
+                variant={includeLocation ? 'secondary' : 'outline'}
+                fullWidth
+                onPress={() => setIncludeLocation((prev) => !prev)}
+              />
 
               <View
                 accessibilityRole="tablist"
@@ -225,13 +264,31 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
                       onPress={() => void requestPermission()}
                     />
                   </View>
-                ) : currentUri ? (
+                ) : currentShot ? (
                   <View style={styles.previewBox}>
                     <Image
-                      source={{ uri: currentUri }}
+                      source={{ uri: currentShot.uri }}
                       style={styles.previewImage}
                       contentFit="cover"
                     />
+                    <View
+                      style={[
+                        styles.metaBox,
+                        {
+                          backgroundColor: colors.surfaceElevated,
+                          borderColor: colors.border,
+                        },
+                      ]}>
+                      <ThemedText type="caption" themeColor="textSecondary">
+                        Time: {currentShot.takenAt}
+                      </ThemedText>
+                      <ThemedText type="caption" themeColor="textSecondary">
+                        Location: {currentShot.location ?? 'Not attached'}
+                      </ThemedText>
+                      <ThemedText type="code" themeColor="accentText">
+                        SHA-256: {currentShot.sha256}
+                      </ThemedText>
+                    </View>
                     <TouchButton
                       label={`Retake ${currentStep.title}`}
                       variant="outline"
@@ -247,7 +304,7 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
                       facing="back"
                     />
                     <TouchButton
-                      label={capturing ? 'Capturing...' : `Capture ${currentStep.title}`}
+                      label={capturing ? 'Saving Photo...' : `Capture ${currentStep.title}`}
                       variant="primary"
                       fullWidth
                       disabled={capturing}
@@ -268,20 +325,32 @@ export function DamageCaptureModal({ visible, onClose }: DamageCaptureModalProps
                 <ThemedText type="heading">Captured Shots</ThemedText>
                 <View style={styles.summaryList}>
                   {SHOT_STEPS.map((step) => {
-                    const uri = shots[step.id];
+                    const shot = shots[step.id];
                     return (
                       <View
                         key={step.id}
                         style={[styles.summaryRow, { borderColor: colors.border }]}>
                         <View style={styles.summaryMeta}>
                           <ThemedText type="label">{step.title}</ThemedText>
-                          <ThemedText
-                            type="caption"
-                            themeColor={uri ? 'success' : 'textSecondary'}>
-                            {uri ? 'Captured & saved' : 'Pending'}
-                          </ThemedText>
+                          {shot ? (
+                            <>
+                              <ThemedText type="caption" themeColor="success">
+                                Saved • {shot.takenAt}
+                              </ThemedText>
+                              <ThemedText type="caption" themeColor="textSecondary">
+                                Location: {shot.location ?? 'Not attached'}
+                              </ThemedText>
+                              <ThemedText type="code" themeColor="accentText">
+                                SHA-256: {shot.sha256.slice(0, 16)}…
+                              </ThemedText>
+                            </>
+                          ) : (
+                            <ThemedText type="caption" themeColor="textSecondary">
+                              Pending
+                            </ThemedText>
+                          )}
                         </View>
-                        {uri && (
+                        {shot && (
                           <TouchButton
                             label="Retake"
                             variant="outline"
@@ -377,6 +446,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 280,
     borderRadius: Radius.lg,
+  },
+  metaBox: {
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    padding: Spacing.three,
+    gap: Spacing.one,
   },
   summaryList: {
     gap: Spacing.two,
