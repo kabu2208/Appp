@@ -27,6 +27,7 @@ import {
   type UpdateEntry,
 } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
+import { generateAndShareClaimPdf } from '@/lib/claim-pdf';
 
 function formatRupees(amount: number): string {
   const rounded = Number.isFinite(amount) ? amount : 0;
@@ -46,6 +47,8 @@ export default function SummaryScreen() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [ledgerEntries, setLedgerEntries] = useState<LedgerEntry[]>([]);
   const [updates, setUpdates] = useState<UpdateEntry[]>([]);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [pdfFeedback, setPdfFeedback] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -137,6 +140,23 @@ export default function SummaryScreen() {
     return null;
   }, [updates, damages, ledgerEntries]);
 
+  const handleExportPdf = async () => {
+    setGeneratingPdf(true);
+    setPdfFeedback(null);
+    try {
+      const result = await generateAndShareClaimPdf();
+      if (result.shared) {
+        setPdfFeedback('Claim-ready PDF generated and ready to share.');
+      } else if (result.uri) {
+        setPdfFeedback(`PDF saved at: ${result.uri}`);
+      }
+    } catch {
+      setPdfFeedback('Could not generate claim PDF right now.');
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
+
   return (
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -216,6 +236,26 @@ export default function SummaryScreen() {
             </SurfaceCard>
 
             <RecoveryRingCard damages={damages} />
+
+            <SurfaceCard>
+              <ThemedText type="heading">Claim-Ready PDF</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                Export photos by room with timestamps, SHA-256 fingerprints, timeline,
+                and ₹ costs, then share it.
+              </ThemedText>
+              <TouchButton
+                label={generatingPdf ? 'Generating PDF...' : 'Generate & Share Claim PDF'}
+                variant="primary"
+                fullWidth
+                disabled={generatingPdf}
+                onPress={() => void handleExportPdf()}
+              />
+              {pdfFeedback && (
+                <ThemedText type="smallBold" themeColor="accentText">
+                  {pdfFeedback}
+                </ThemedText>
+              )}
+            </SurfaceCard>
 
             <FixFirstCard damages={damages} rooms={rooms} />
 
